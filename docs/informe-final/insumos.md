@@ -401,3 +401,10 @@ Investigación completa en `docs/investigacion/2026-10-30-conjuntos-de-datos-ima
 
 - **Medir antes de corregir**: no hay información confiable de qué metadatos entrega el iPhone al subir una foto desde el navegador (las fuentes se contradicen y dependen de la versión de iOS y del camino elegido). Se construyó una página de diagnóstico para medirlo con dispositivos reales antes de decidir el camino recomendado.
 - **El problema de ELA no era el análisis sino su visualización**: el mapa se normalizaba al punto más brillante y amplificaba el ruido de compresión de una foto sin cambios. Un piso de escala absoluto bajó los píxeles «encendidos» de una foto limpia de ~7 % a <1 %. Cambiar la calidad de recompresión se probó y se descartó con datos.
+
+## Capa 4 en producción: primera prueba real (012, 2026-11-10)
+
+- La autora publicó el modelo `1.0.0` en el repositorio privado de Hugging Face, cargó los parámetros en Parameter Store y desplegó: la capa 4 funciona en producción.
+- En su primera prueba, con una imagen del conjunto propio, la capa dio una probabilidad cercana a 0 %. Es coherente con lo medido en la 010: el modelo detecta bien los generadores que conoce (AUC 0,961) pero solo el 10 % de las imágenes de choques hechas con ChatGPT, Copilot y Gemini. Las herramientas comerciales actuales quedan fuera de lo que vio al entrenar.
+- Para el informe: confirma por qué la conclusión aclara siempre que una probabilidad baja no indica que la foto sea real, y por qué la red es una capa más y no un detector único. Motiva la versión `1.1.0` con generadores comerciales recientes en el entrenamiento.
+
