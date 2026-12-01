@@ -86,3 +86,6 @@ Un archivo por entrada: `AAAA-MM-DD-tema.md`, con las secciones:
 | 2026-11-18 | [Cambio a GitHub Flow (ADR-0023) y unificación con la 045](2026-11-18-flujo-github.md) |
 | 2026-11-23 | [Verificación independiente en Hedera (048) y preparación de Mercado Pago](2026-11-23-hedera-y-pagos.md) |
 | 2026-11-23 | [Calidad visual: Términos en el registro con Google (animación pospuesta)](2026-11-23-calidad-visual.md) |
+| 2026-11-26 | [reCAPTCHA de Google en los formularios públicos](2026-11-26-recaptcha.md) |
+| 2026-11-26 | [Catálogo de aseguradoras de la SSN, actualizado solo](2026-11-26-catalogo-ssn.md) |
+| 2026-11-26 | [Monitoreo y alertas con CloudWatch](2026-11-26-monitoreo.md) |

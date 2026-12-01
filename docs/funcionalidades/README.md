@@ -74,6 +74,9 @@ implementación siguiendo tareas.md, con pruebas
 | 047 | [Análisis confiable para fotos de celular](047-analisis-confiable/especificacion.md) | 10 | RF39, RF41, RN22, RN27 | En curso (2026-11-18) |
 | 048 | [Verificación independiente en Hedera](048-verificacion-independiente/especificacion.md) | 10 | RF37, RF55 | En curso (2026-11-23) |
 | 050 | [Calidad visual de la portada y del registro](050-calidad-visual/especificacion.md) | 10 | RF19 | En curso: Términos en un paso listos; animación pospuesta (2026-11-24) |
+| 051 | [reCAPTCHA de Google en los formularios públicos](051-recaptcha/especificacion.md) | 10 | RNF02 | Implementada; falta probarla con las claves reales (2026-11-26) |
+| 052 | [Catálogo de aseguradoras de la SSN, actualizado solo](052-catalogo-ssn-automatico/especificacion.md) | 10 | RN36, RN37 | Implementada; falta verla en producción (2026-11-26) |
+| 053 | [Monitoreo y alertas con CloudWatch](053-monitoreo/especificacion.md) | 10 | RNF15, RNF16 | Implementada; falta aplicarla en AWS (2026-11-26) |
 | 037 | [Revisión integral: acceso, pantallas, siniestros e informe breve](037-acceso-y-pantallas/especificacion.md) | 10 | RNF10, RNF12, RF44 | En curso: aplicado lo pedido por la autora el 2026-11-05; quedan la presentación y la integración |
 | 036 | [Arnés para el trabajo asistido por IA](036-arnes/especificacion.md) | 10 | RNF02, RNF17, RNF19 | Implementada (ganchos, `/cerrar-etapa`, mapa y registro del arnés, ADR-0021) |
 
