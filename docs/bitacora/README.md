@@ -80,6 +80,7 @@ Un archivo por entrada: `AAAA-MM-DD-tema.md`, con las secciones:
 | 2026-11-06 | [Funcionalidad 012: capa 4 (red neuronal con ONNX)](2026-11-06-funcionalidad-012-capa-4.md) |
 | 2026-11-06 | [Funcionalidad 038: acceso compacto](2026-11-06-funcionalidad-038-acceso-compacto.md) |
 | 2026-11-10 | [Funcionalidad 039: correcciones de producción](2026-11-10-funcionalidad-039-correcciones-produccion.md) |
+| 2026-11-10 | [Capa 4 en producción y portada](2026-11-10-capa-4-en-produccion.md) |
 | 2026-11-11 | [Red neuronal: mejora continua por versiones](2026-11-11-red-neuronal-mejora-continua.md) |
 | 2026-11-13 | [Funcionalidad 040: dominio propio](2026-11-13-funcionalidad-040-dominio-propio.md) |
 | 2026-11-16 | [Funcionalidad 041: accesibilidad y materiales del cierre](2026-11-16-funcionalidad-041-accesibilidad.md) |
