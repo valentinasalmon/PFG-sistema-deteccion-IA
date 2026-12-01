@@ -29,6 +29,7 @@ import PaginaCaso from './paginas/PaginaCaso.jsx'
 import PaginaCasos from './paginas/PaginaCasos.jsx'
 import PaginaConfirmarCorreo from './paginas/PaginaConfirmarCorreo.jsx'
 import PaginaEstado from './paginas/PaginaEstado.jsx'
+import PaginaProbarCelular from './paginas/PaginaProbarCelular.jsx'
 import PaginaIniciarSesion from './paginas/PaginaIniciarSesion.jsx'
 import PaginaInvitacion from './paginas/PaginaInvitacion.jsx'
 import PaginaInicio from './paginas/PaginaInicio.jsx'
@@ -49,6 +50,7 @@ import PaginaRestablecerContrasenia from './paginas/PaginaRestablecerContrasenia
 import PaginaTerminos from './paginas/PaginaTerminos.jsx'
 import PaginaVerificarCorreo from './paginas/PaginaVerificarCorreo.jsx'
 import PaginaVerificarInforme from './paginas/PaginaVerificarInforme.jsx'
+import PaginaVerificarSinEvidentia from './paginas/PaginaVerificarSinEvidentia.jsx'
 
 export default function App() {
   return (
@@ -70,10 +72,12 @@ export default function App() {
         <Route path="/pago/:token" element={<PaginaPago />} />
         <Route path="/identidad/:token" element={<PaginaVerificacionIdentidad />} />
         <Route path="/verificar" element={<PaginaVerificarInforme />} />
+        <Route path="/verificar/sin-evidentia" element={<PaginaVerificarSinEvidentia />} />
         <Route path="/verificar/:codigo" element={<PaginaVerificarInforme />} />
         <Route path="/terminos" element={<PaginaTerminos />} />
         <Route path="/privacidad" element={<PaginaPrivacidad />} />
         <Route path="/estado" element={<PaginaEstado />} />
+        <Route path="/probar-celular" element={<PaginaProbarCelular />} />
         <Route path="*" element={<PaginaNoEncontrada />} />
       </Route>
 
