@@ -85,3 +85,4 @@ Un archivo por entrada: `AAAA-MM-DD-tema.md`, con las secciones:
 | 2026-11-16 | [Funcionalidad 045, etapa 3: que la política se cumpla sola](2026-11-16-funcionalidad-045-que-se-cumpla-sola.md) |
 | 2026-11-18 | [Cambio a GitHub Flow (ADR-0023) y unificación con la 045](2026-11-18-flujo-github.md) |
 | 2026-11-23 | [Verificación independiente en Hedera (048) y preparación de Mercado Pago](2026-11-23-hedera-y-pagos.md) |
+| 2026-11-23 | [Calidad visual: Términos en el registro con Google (animación pospuesta)](2026-11-23-calidad-visual.md) |
