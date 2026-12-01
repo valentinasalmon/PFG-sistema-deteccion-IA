@@ -5,7 +5,7 @@
 - **Paso a GitHub Flow (ADR-0023).** Todo el trabajo pendiente de la red va en una sola rama desde `main`, `red-neuronal/version-1-1`, con un único Pull Request:
   - la separación del conjunto propio (T36, ADR-0022) y el trabajo de la `1.1.0`;
   - el cambio de la portada que había quedado sin integrar: sin «Próximamente» en «Imagen con IA» y términos con las cuatro técnicas (012). Lint, 289 pruebas del frontend y sensor de diseño sin problemas en `/` y `/terminos`, en computadora y celular.
-  - Al principio abrí una rama aparte para la portada; la autora recordó que no se abren ramas ni Pull Requests por cambios chicos del mismo tema, así que se sumó a esta y la otra se borró.
+  - Al principio abrí una rama aparte para la portada; la autora recordó que no se abren ramas ni Pull Requests por cambios chicos del mismo tema, así que se sumó a esta. La rama `red-neuronal/capa-4-en-portada` quedó sin usar y la borra la autora desde GitHub (no tiene Pull Request).
   - Las ramas `funcionalidad/010-red-neuronal` y `funcionalidad/012-capa-4-activacion` quedan reemplazadas; no se borran.
 - **T37 en el código:** `etapa_evaluar` usa solo la evaluación fija del conjunto propio. La parte de ajuste puede haber entrenado al modelo y mediría de más. El cuaderno 03 tiene `REEVALUAR_CONJUNTO_PROPIO` para volver a evaluar un modelo ya entrenado sin repetir las demás etapas.
 - **Verificación:** paquete con 217 pruebas, flake8 y pylint en verde; verificador del arnés sin errores.
