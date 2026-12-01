@@ -407,3 +407,17 @@ Investigación completa en `docs/investigacion/2026-10-30-conjuntos-de-datos-ima
 
 - **Medir antes de corregir**: no hay información confiable de qué metadatos entrega el iPhone al subir una foto desde el navegador (las fuentes se contradicen y dependen de la versión de iOS y del camino elegido). Se construyó una página de diagnóstico para medirlo con dispositivos reales antes de decidir el camino recomendado.
 - **El problema de ELA no era el análisis sino su visualización**: el mapa se normalizaba al punto más brillante y amplificaba el ruido de compresión de una foto sin cambios. Un piso de escala absoluto bajó los píxeles «encendidos» de una foto limpia de ~7 % a <1 %. Cambiar la calidad de recompresión se probó y se descartó con datos.
+
+## Preguntas del tutor: negocio, legalidad y operación (2026-12-01)
+
+- **Costo real de operar**: ≈ USD 25 por mes en el MVP. El costo variable por análisis es despreciable (USD 0,0008 por sello en Hedera *mainnet*), así que el precio tiene que cubrir el costo fijo, el soporte y la comisión de cobro. En producción comercial, ≈ USD 70 a 90 por mes, con la base administrada.
+- **Normativa**: la plataforma cumple en lo técnico las medidas de seguridad de la Ley 25.326 (art. 9) y las recomendadas por la AAIP (Res. 47/2018). Para venderla faltan:
+  - la inscripción de la base;
+  - el contrato comercial;
+  - el alta fiscal;
+  - **reentrenar la red neuronal con datos de licencia comercial**: los conjuntos usados son no comerciales, y es el riesgo legal más concreto.
+- **Rol frente a los datos**: con las fotos que cargan los clientes, evidentIA es encargada del tratamiento (art. 25). Se usan solo para el servicio y se destruyen al vencer el plazo de retención (ya implementado).
+- **Incidentes**: la ley argentina no obliga hoy a notificar en un plazo fijo. Se adoptó el estándar de 72 horas y se escribió un plan de respuesta ([guía](../guias/plan-de-respuesta-a-incidentes.md)).
+- **Venta B2B**: LinkedIn, los colegios de abogados y la venta directa a las aseguradoras (192 en el catálogo de la SSN). Instagram es secundario y Facebook no apunta al cliente.
+- Documento completo: [docs/investigacion/2026-12-01-negocio-legal-y-operacion.md](../investigacion/2026-12-01-negocio-legal-y-operacion.md).
+
