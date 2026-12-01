@@ -10,7 +10,7 @@ La etapa `evaluar` no usa el modelo de PyTorch: usa el **archivo ONNX exportado*
 |---|---|---|
 | **prueba** | Desempeño con generadores conocidos (los que se usaron para entrenar, con imágenes que no vio) | Siempre |
 | **no_visto** | Desempeño con generadores reservados que nunca vio. Como esa partición solo tiene sintéticas, se comparan contra **las reales de prueba**, que el modelo tampoco vio: así el AUC se puede calcular | Si la receta reserva generadores |
-| **condiciones_reales** | El conjunto propio: ChatGPT, Gemini, Copilot, fotos reales, ediciones, en versión original y captura | Con `--conjunto-propio /ruta` |
+| **condiciones_reales** | La **evaluación fija** del conjunto propio (ChatGPT, Gemini, Copilot, fotos reales y ediciones, en original y captura). Desde el 2026-12-01 la parte de ajuste no se usa para medir, porque puede haber entrenado al modelo (ADR-0022) | Con `--conjunto-propio /ruta` |
 
 ## Qué produce
 

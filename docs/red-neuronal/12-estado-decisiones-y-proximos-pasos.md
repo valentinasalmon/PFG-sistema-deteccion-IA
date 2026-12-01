@@ -72,6 +72,6 @@ Desde el 2026-11-11 rige la mejora continua por versiones (ADR-0022). Corte para
 1. ~~Publicar la `1.0.0` en Hugging Face (E03, T33)~~ ✔ 2026-11-10. ~~Integrarla en el análisis (funcionalidad 012)~~ ✔ activa en producción. Primera prueba de la autora: cerca de 0 % en una imagen del conjunto propio, coherente con el 10 % de detección medido.
 2. **Repetición** del entrenamiento para la reproducibilidad (T31).
 3. ~~Separar el conjunto propio en evaluación fija y ajuste (T36)~~ ✔ 2026-11-11.
-4. **Evaluación fija** (T37): evaluar solo con ese lado y volver a evaluar la `1.0.0` sobre él.
+4. ~~**Evaluación fija** en el código (T37)~~ ✔ 2026-12-01. Falta la corrida de la `1.0.0` sobre ella en Colab (autora, `REEVALUAR_CONJUNTO_PROPIO = True`).
 5. **`1.1.0`** (T38 a T40): familia de Google salvo Nano Banana 2 (CP-44) más la parte de ajuste, compuerta MINOR y comparación contra la `1.0.0`.
 6. **Fotos reales** de las mismas escenas (celular propio y CarDD), repartidas por la misma regla.

@@ -11,6 +11,7 @@ from clasificador.datos.particion_propia import (
     generar_tabla,
     lado_de,
     leer_tabla,
+    separar_por_lado,
 )
 
 
@@ -76,3 +77,19 @@ def test_reales_se_reparten_cerca_de_la_mitad():
     """Con muchas fotos reales, cada lado se lleva alrededor de la mitad."""
     cantidad = Counter(lado_de(f"01-choque-{numero}.jpg") for numero in range(300, 700))
     assert 160 <= cantidad[LADO_EVALUACION] <= 240
+
+
+def test_separar_por_lado_lee_el_contenido_solo_si_hace_falta(tmp_path):
+    """Los nombres con formato no se leen; los demás se reparten por contenido."""
+    from types import SimpleNamespace  # pylint: disable=import-outside-toplevel
+
+    (tmp_path / "cardd.jpg").write_bytes(b"foto real")
+    registros = [
+        SimpleNamespace(ruta_relativa="sintetica/chatgpt/original/01-choque-001.png"),
+        SimpleNamespace(ruta_relativa="sintetica/chatgpt/original/01-choque-002.png"),
+        SimpleNamespace(ruta_relativa="cardd.jpg"),
+    ]
+    lados = separar_por_lado(registros, tmp_path)
+    assert [r.ruta_relativa for r in lados[LADO_EVALUACION]][0].endswith("01-choque-001.png")
+    assert any(r.ruta_relativa.endswith("01-choque-002.png") for r in lados[LADO_AJUSTE])
+    assert sum(len(v) for v in lados.values()) == 3

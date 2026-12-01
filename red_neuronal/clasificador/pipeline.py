@@ -45,6 +45,7 @@ from clasificador.datos.manifiesto import (
     leer_manifiesto,
 )
 from clasificador.datos.obtencion import obtener, obtener_de_fuente
+from clasificador.datos.particion_propia import LADO_EVALUACION, separar_por_lado
 from clasificador.datos.preparacion import preparar
 from clasificador.datos.validacion import ResultadoValidacion, exigir_valido, validar
 from clasificador.entrenamiento.calibracion import (
@@ -401,7 +402,10 @@ def _registros_conjunto_propio(ruta: Path, destino: Path) -> list[RegistroImagen
 
 
 def etapa_evaluar(configuracion: Configuracion, conjunto_propio: Path | None = None) -> dict:
-    """Evalúa el ONNX en prueba, en no vistos y, si se indica, en el conjunto propio."""
+    """Evalúa el ONNX en prueba, en no vistos y, si se indica, en el conjunto propio.
+
+    Del conjunto propio se usa solo la evaluación fija (ADR-0022, T37).
+    """
     rutas = Rutas(configuracion.directorio_trabajo)
     predictor = PredictorOnnx(rutas.modelo)
     registros = leer_manifiesto(rutas.manifiesto)
@@ -418,10 +422,14 @@ def etapa_evaluar(configuracion: Configuracion, conjunto_propio: Path | None = N
                 predictor, seleccion, rutas.preparado, rutas.evaluacion / particion
             ).a_diccionario()
     if conjunto_propio is not None:
+        # Solo la evaluación fija: la parte de ajuste puede haberse usado para
+        # entrenar (ADR-0022), así que medir con ella inflaría el resultado.
         propios = _registros_conjunto_propio(Path(conjunto_propio), rutas.propio)
-        informes["condiciones_reales"] = evaluar(
-            predictor, propios, rutas.propio, rutas.evaluacion / "condiciones_reales"
-        ).a_diccionario()
+        evaluacion_fija = separar_por_lado(propios, rutas.propio)[LADO_EVALUACION]
+        if evaluacion_fija:
+            informes["condiciones_reales"] = evaluar(
+                predictor, evaluacion_fija, rutas.propio, rutas.evaluacion / "condiciones_reales"
+            ).a_diccionario()
     return informes
 
 

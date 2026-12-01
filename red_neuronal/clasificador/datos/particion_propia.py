@@ -130,3 +130,22 @@ def lado_de(nombre_archivo: str, contenido: bytes | None = None,
     if 200 <= numero < 300 and foto_de_origen:
         return lado_de(foto_de_origen, tabla=tabla)
     return _lado_por_fraccion(f"{coincidencia['escena']}-{numero}")
+
+
+def separar_por_lado(registros: list, raiz: Path) -> dict[str, list]:
+    """Reparte los registros del conjunto propio entre evaluación y ajuste.
+
+    ``raiz`` es la carpeta donde están las imágenes (``ruta_relativa`` de cada
+    registro es relativa a ella); el contenido solo se lee para los archivos
+    cuyo nombre no sigue ``<escena>-<número>``.
+    """
+    tabla = leer_tabla()
+    lados: dict[str, list] = {lado: [] for lado in LADOS}
+    for registro in registros:
+        nombre = registro.ruta_relativa
+        if _PATRON.match(Path(nombre).stem.lower()):
+            lado = lado_de(nombre, tabla=tabla)
+        else:
+            lado = lado_de(nombre, contenido=(raiz / nombre).read_bytes(), tabla=tabla)
+        lados[lado].append(registro)
+    return lados
