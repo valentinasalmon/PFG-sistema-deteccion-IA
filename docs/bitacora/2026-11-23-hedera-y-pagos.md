@@ -24,3 +24,8 @@ La autora integró el cambio a GitHub Flow (PR #97) y configuró la protección 
 
 - Autora: PR de la 047 y de la 048; probar la guía con un informe real (CA3); el token de Identik.
 - Agente: `integraciones/mercado-pago` en cuanto la documentación sea accesible; `integraciones/identik` con el token.
+
+## Actualización 2026-12-01
+
+- Se trajo `main` a la rama, con la 047 ya integrada. Los conflictos estaban en el índice de funcionalidades, los insumos y los estilos, y se resolvieron conservando las dos partes.
+- **Seguridad**: la integración continua frenó el Pull Request por un aviso nuevo de React Router 8.4.0, de severidad alta: GHSA-2rq8-3rm6-2w8f, denegación de servicio en el renderizado del servidor, y GHSA-qhgm-jj2j-75wj, contaminación de prototipos. Afectaba a todas las ramas y a `main`, no al cambio de esta rama. Se actualizó a 8.5.3 (vulnerables: 8.0.0 a 8.5.0); después `npm audit` da 0 vulnerabilidades y las pruebas, la compilación y el recorrido del abogado siguen en verde. El control `npm audit` funcionó como se esperaba: frenó la integración hasta corregirlo.
