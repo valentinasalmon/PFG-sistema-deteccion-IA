@@ -401,3 +401,16 @@ Investigación completa en `docs/investigacion/2026-10-30-conjuntos-de-datos-ima
 
 - **Medir antes de corregir**: no hay información confiable de qué metadatos entrega el iPhone al subir una foto desde el navegador (las fuentes se contradicen y dependen de la versión de iOS y del camino elegido). Se construyó una página de diagnóstico para medirlo con dispositivos reales antes de decidir el camino recomendado.
 - **El problema de ELA no era el análisis sino su visualización**: el mapa se normalizaba al punto más brillante y amplificaba el ruido de compresión de una foto sin cambios. Un piso de escala absoluto bajó los píxeles «encendidos» de una foto limpia de ~7 % a <1 %. Cambiar la calidad de recompresión se probó y se descartó con datos.
+
+## Mejora continua de la red, medida sin trampa (ADR-0022, 2026-11-11)
+
+- **Problema:** la `1.0.0` detecta bien los generadores de los conjuntos públicos (AUC 0,961) pero solo el 10 % de las imágenes hechas con ChatGPT, Copilot y Gemini. Si el conjunto propio solo evalúa, el modelo nunca aprende de esas herramientas. Si se entrena con todo, ya no hay con qué medir la mejora.
+- **Decisión de la autora:** dividir el conjunto propio en una **evaluación fija**, que nunca entrena, y una parte de **ajuste**, que sí. Cada reentrenamiento es una versión MINOR que se publica solo si mejora en la evaluación fija sin empeorar en los generadores no vistos y mantiene AUC ≥ 0,90 en la prueba.
+- **Hallazgo metodológico:** la unidad de separación tiene que ser el **prompt** y no el archivo. El mismo prompt hecho con tres herramientas, y su captura de pantalla, comparten la escena. Separarlos por archivo filtraría la escena del entrenamiento a la evaluación e inflaría la mejora.
+- **Reproducibilidad:** tabla fija para la lista maestra (mitad y mitad por escena y por tono de piel) y huellas SHA-256 con semilla para lo que se sume. Una imagen nunca cambia de lado.
+- **Para el informe:** la precisión puede mejorar con datos nuevos y se mide sin trampa. Corte el 16/11: la versión publicada a esa fecha y sus cifras van al informe; las posteriores, a la defensa como evolución del modelo.
+- **Limitaciones declaradas:**
+  - sin fotos reales en la evaluación fija, la mejora en falsos positivos no se puede medir;
+  - las imágenes de Gemini de la parte de ajuste pueden ser de la misma familia que el generador reservado como no visto (CP-44);
+  - los términos de uso de las herramientas para entrenar un detector quedan registrados en la ficha (CP-45).
+
