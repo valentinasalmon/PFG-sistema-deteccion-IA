@@ -240,6 +240,12 @@ class ConfiguracionBase:  # pylint: disable=too-many-instance-attributes
         # el botón no se muestra. El secreto solo llega por el entorno (SSM).
         self.GOOGLE_ID_CLIENTE = os.getenv("GOOGLE_ID_CLIENTE", "")
         self.GOOGLE_SECRETO_CLIENTE = os.getenv("GOOGLE_SECRETO_CLIENTE", "")
+        # reCAPTCHA de Google Cloud (051): sin los tres valores queda desactivado. La clave del
+        # sitio y el proyecto son públicos; la clave de API va como SecureString en SSM.
+        self.RECAPTCHA_PROYECTO = os.getenv("RECAPTCHA_PROYECTO", "")
+        self.RECAPTCHA_CLAVE_SITIO = os.getenv("RECAPTCHA_CLAVE_SITIO", "")
+        self.RECAPTCHA_CLAVE_API = os.getenv("RECAPTCHA_CLAVE_API", "")
+        self.RECAPTCHA_UMBRAL = float(os.getenv("RECAPTCHA_UMBRAL", "0.5"))
         # Catálogo de la SSN (052): de dónde se baja y dónde se guarda la copia actualizada,
         # fuera de la carpeta de cada versión para que no se pierda al desplegar.
         self.URL_CATALOGO_SSN = os.getenv("URL_CATALOGO_SSN", URL_PAQUETE_SSN)
