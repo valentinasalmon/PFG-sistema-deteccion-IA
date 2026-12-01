@@ -111,6 +111,11 @@ Los mensajes se validan automáticamente: el gancho del arnés `revisar_commit.p
 2. La descripción indica la funcionalidad, los requisitos que realiza y cómo se verificó.
 3. Se revisan los criterios de aceptación de la especificación.
 4. Se integra con ***squash*** cuando todas las verificaciones están en verde (la protección de `main` no deja hacerlo antes). GitHub borra la rama sola.
+5. **Pull Requests en paralelo** (regla del 2026-12-01).
+   - Todos los objetivos agregan una fila en los mismos índices (funcionalidades y bitácora), y a veces tocan los mismos archivos (`/estado`, la fábrica de servicios). Por eso, cada vez que se integra uno, los demás quedan en conflicto.
+   - Encadenar ramas no lo evita: con *squash*, GitHub reescribe cada Pull Request como un commit nuevo y la rama siguiente vuelve a chocar. Se comprobó simulando las integraciones.
+   - Por eso **el agente no deja más de dos Pull Requests esperando a la vez**. Si hay más objetivos terminados que tocan los mismos archivos, los entrega en **un solo Pull Request** que los nombra a todos, con una sección por objetivo en la descripción.
+   - Antes de pedir que se integre una rama, el agente la actualiza con `main` y simula la integración.
 
 ## 4. Desarrollo guiado por especificaciones
 

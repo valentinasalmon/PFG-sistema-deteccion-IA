@@ -30,3 +30,16 @@
 ## Pendientes
 
 - La autora aplica Terraform, confirma la suscripción y prueba una alarma (053 CA3 y CA4).
+
+## Actualización 2026-12-01: un solo Pull Request para 051, 052 y 053
+
+- Después de integrar la 047, la 048 y la 050, las ramas de reCAPTCHA, del catálogo de la SSN y del monitoreo seguían chocando entre sí: las tres agregan filas en los mismos índices, y dos de ellas tocan `/api/salud`, `/estado` y la fábrica de servicios.
+- Se probó encadenarlas (cada una al día con la anterior) y se simularon las tres integraciones con *squash*: la segunda volvía a dar conflicto.
+- **Decisión**: se entregan juntas en la rama `plataforma/seguridad-y-operacion`, al día con `main`, con un único Pull Request. Las tres ramas originales quedan sin integrar y se archivan.
+- Verificación sobre la rama combinada:
+  - backend: 662 pruebas y cobertura del 97,40 %;
+  - frontend: 296 pruebas;
+  - `npm audit`: 0 vulnerabilidades;
+  - compilación, verificador del arnés, `shellcheck` y `terraform fmt`, todo en verde.
+- La regla para que no se repita quedó en la guía de flujo y en el registro del arnés.
+
