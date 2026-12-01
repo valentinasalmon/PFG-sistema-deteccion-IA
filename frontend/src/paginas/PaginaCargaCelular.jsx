@@ -260,7 +260,8 @@ function CargaDePersonaAfectada({ token, datos, recargar }) {
           onChange={(evento) => setAcepta(evento.target.checked)}
         />
         <span>
-          {datos.declaracion} Leé la <Link to="/privacidad">Política de Privacidad</Link>.
+          {datos.declaracion} Leé los <Link to="/terminos">Términos de Uso</Link> y la{' '}
+          <Link to="/privacidad">Política de Privacidad</Link>.
         </span>
       </label>
       <BotonesDeFoto deshabilitado={deshabilitado} alElegir={subir} camaraPrimero />

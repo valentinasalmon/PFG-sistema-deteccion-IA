@@ -89,3 +89,4 @@ Un archivo por entrada: `AAAA-MM-DD-tema.md`, con las secciones:
 | 2026-11-26 | [reCAPTCHA de Google en los formularios públicos](2026-11-26-recaptcha.md) |
 | 2026-11-26 | [Catálogo de aseguradoras de la SSN, actualizado solo](2026-11-26-catalogo-ssn.md) |
 | 2026-11-26 | [Monitoreo y alertas con CloudWatch](2026-11-26-monitoreo.md) |
+| 2026-12-01 | [Análisis crítico del proyecto y consentimiento de la persona afectada](2026-12-01-analisis-critico-y-consentimiento.md) |

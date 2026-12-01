@@ -62,10 +62,17 @@ DIAS_PERSONA_AFECTADA = 7
 DIAS_MAXIMOS = 30
 MAXIMO_ENLACES_VIGENTES = 10
 # Versión de la declaración que acepta la persona afectada: queda en la auditoría.
-VERSION_DECLARACION = "2026-10-28"
+# 054 (pedido de la autora, 2026-12-01): además del derecho sobre las fotos, la persona
+# afectada acepta los Términos y presta consentimiento expreso para el análisis y para los
+# datos de salud que una foto de una lesión puede mostrar (datos sensibles, Ley 25.326).
+# La versión se registra en la auditoría junto con la IP; si el texto cambia, cambia la versión.
+VERSION_DECLARACION = "2026-12-01"
 DECLARACION = (
     "Declaro que las fotos que voy a subir son mías o que tengo permiso para compartirlas, "
-    "y que las comparto para que se usen en este reclamo."
+    "y que las comparto para que se usen en este reclamo. Acepto los Términos de Uso y doy "
+    "mi consentimiento expreso para que evidentIA las analice por cuenta de quien me las pidió "
+    "y para que se traten los datos de salud que puedan mostrar (por ejemplo, una lesión). "
+    "Sé que puedo pedirle a esa persona que las borre."
 )
 
 

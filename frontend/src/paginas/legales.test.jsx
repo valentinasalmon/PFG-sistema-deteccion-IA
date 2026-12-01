@@ -32,7 +32,9 @@ describe('textos legales', () => {
     render(<PaginaPrivacidad />)
     expect(screen.getByRole('heading', { level: 1, name: 'Política de Privacidad' })).toBeInTheDocument()
     expect(screen.getByText(/se conservan hasta cinco años después de cerrarlo/)).toBeInTheDocument()
-    expect(screen.getByText(/25.326/)).toBeInTheDocument()
+    expect(screen.getAllByText(/25.326/).length).toBeGreaterThan(0)
+    // 054: los datos de salud de las fotos de lesiones se tratan como sensibles.
+    expect(screen.getByText(/datos de salud/)).toBeInTheDocument()
   })
 
   it('la Política de Privacidad detalla las medidas técnicas y la medición de uso (034)', () => {

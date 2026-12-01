@@ -194,6 +194,13 @@ describe('página del celular (RF53 CA2 a CA4)', () => {
     const galeria = screen.getByLabelText('Elegir de la galería')
     expect(galeria).toBeDisabled()
     expect(screen.getByText('Marcá la declaración para continuar.')).toBeInTheDocument()
+    // 054: la declaración enlaza los Términos y la Política de Privacidad.
+    const declaracion = screen.getByRole('checkbox', { name: /Declaro que las fotos son mías/ }).closest('label')
+    expect(within(declaracion).getByRole('link', { name: 'Términos de Uso' })).toHaveAttribute('href', '/terminos')
+    expect(within(declaracion).getByRole('link', { name: 'Política de Privacidad' })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    )
 
     await usuario.click(screen.getByRole('checkbox', { name: /Declaro que las fotos son mías/ }))
     expect(galeria).toBeEnabled()

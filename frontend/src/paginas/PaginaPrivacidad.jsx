@@ -124,6 +124,15 @@ export default function PaginaPrivacidad() {
           un tercero). Quien las carga, o quien pide que las suba la persona afectada con un
           enlace, es responsable de tener derecho a usarlas para el caso o el siniestro.
         </li>
+        <li>
+          <strong>Las fotos de un accidente pueden mostrar lesiones</strong>, que son datos de
+          salud (datos sensibles, Ley 25.326). Por eso, la persona afectada que sube sus fotos con
+          un enlace da su consentimiento expreso antes de subirlas, y queda registrado cuándo lo
+          dio y con qué versión del texto. Las fotos se usan solo para analizar ese reclamo, por
+          cuenta de quien las pidió, y se borran al vencer el plazo de conservación. Si subiste
+          fotos con un enlace, podés pedirle a quien te lo mandó que las borre: lo hace desde el
+          caso y queda registrado.
+        </li>
       </ul>
 
       <h2>2. Para qué se usan</h2>

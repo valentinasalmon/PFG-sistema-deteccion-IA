@@ -187,6 +187,10 @@ def test_persona_afectada_sube_sus_fotos_con_declaracion(aplicacion, ana, caso):
     assert datos["solicitante"] == "Ana López" and datos["organizacion"] is None
     assert "numero" not in datos and not datos["declaracion_aceptada"]
     assert "Declaro" in datos["declaracion"]
+    # 054: consentimiento expreso para el análisis y para los datos de salud.
+    assert "consentimiento expreso" in datos["declaracion"]
+    assert "datos de salud" in datos["declaracion"]
+    assert "Términos de Uso" in datos["declaracion"]
 
     sin_declaracion = _subir_afectada(persona, token, _foto(), declaracion=False)
     assert sin_declaracion.status_code == 400
@@ -203,7 +207,7 @@ def test_persona_afectada_sube_sus_fotos_con_declaracion(aplicacion, ana, caso):
     ]
     assert operaciones == ["crear", "declaracion"]
     declaracion = entradas_auditoria(aplicacion, "imagen.enlace_carga")[-1]
-    assert declaracion["id_usuario"] is None and declaracion["detalle"]["version"]
+    assert declaracion["id_usuario"] is None and declaracion["detalle"]["version"] == "2026-12-01"
     listado = ana.get(f"/api/casos/{caso['id']}/enlaces-persona-afectada").get_json()
     assert listado["enlaces"][0]["cargas"] == 2 and listado["enlaces"][0]["declaracion_aceptada"]
 
