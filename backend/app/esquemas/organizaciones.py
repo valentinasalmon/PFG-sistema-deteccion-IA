@@ -106,6 +106,10 @@ def organizacion_a_dict(organizacion, membresia, servicio=None):
             "limite_miembros": servicio.limite_de_miembros(organizacion),
         }
         datos["cantidad_casos"] = servicio.cantidad_de_casos(organizacion)
+        if membresia.es_referente:
+            # 054: hasta cuándo puede arrepentirse del pago del alta (None si ya no puede).
+            plazo = servicio.plazo_de_arrepentimiento(organizacion)
+            datos["arrepentimiento_hasta"] = _fecha(plazo) if plazo else None
     return datos
 
 

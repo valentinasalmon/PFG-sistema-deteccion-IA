@@ -18,6 +18,7 @@ import { useCallback, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   abandonarOrganizacion,
+  arrepentirseDelPago,
   cancelarInvitacion,
   designarReferente,
   desvincularMiembro,
@@ -427,7 +428,40 @@ function SeccionInvitaciones({ organizacion, invitaciones, cantidadMiembros, rec
   )
 }
 
-function SeccionSalida({ organizacion, esReferente, unicoMiembro }) {
+/** Fila para arrepentirse del pago del alta dentro de los 10 días (054, Términos punto 6). */
+function FilaArrepentimiento({ organizacion, alArrepentirse }) {
+  const [error, setError] = useState(null)
+  const hasta = new Date(organizacion.arrepentimiento_hasta)
+  return (
+    <div className="zona-riesgo-filas__fila">
+      <div>
+        <h3>Arrepentirme del pago</h3>
+        <p className="nota">
+          Hasta el {hasta.toLocaleDateString('es-AR')} podés arrepentirte: el pago se devuelve completo y{' '}
+          {organizacion.tipo === 'aseguradora' ? 'la aseguradora' : 'el estudio'} vuelve a quedar con el pago
+          pendiente, sin perder sus casos ni sus miembros.
+        </p>
+        {error && <Aviso tipo="error">{error}</Aviso>}
+      </div>
+      <BotonConfirmar
+        texto="Arrepentirme del pago"
+        pregunta="¿Arrepentirte del pago? Se devuelve completo."
+        textoConfirmar="Sí, devolver el pago"
+        onConfirmar={async () => {
+          setError(null)
+          try {
+            const respuesta = await arrepentirseDelPago(organizacion.id)
+            await alArrepentirse(respuesta.mensaje)
+          } catch (errorApi) {
+            setError(errorApi.message)
+          }
+        }}
+      />
+    </div>
+  )
+}
+
+function SeccionSalida({ organizacion, esReferente, unicoMiembro, alArrepentirse }) {
   const navegar = useNavigate()
   const { terminarSesion, recargarUsuario } = useSesion()
   const [error, setError] = useState(null)
@@ -467,6 +501,9 @@ function SeccionSalida({ organizacion, esReferente, unicoMiembro }) {
     <section className="zona-riesgo-filas" aria-labelledby="titulo-salida">
       <h2 id="titulo-salida">Salir o eliminar</h2>
       {error && <Aviso tipo="error">{error}</Aviso>}
+      {esReferente && organizacion.arrepentimiento_hasta && (
+        <FilaArrepentimiento organizacion={organizacion} alArrepentirse={alArrepentirse} />
+      )}
       <div className="zona-riesgo-filas__fila">
         <div>
           <h3>Abandonar la organización</h3>
@@ -557,6 +594,8 @@ export default function PaginaOrganizacion() {
   const cargar = useCallback(() => cargarOrganizacion(id), [id])
   const { datos, error, cargando, recargar } = useDatos(cargar)
   const [actual, elegir] = usePestaniaElegida(PESTANIAS)
+  // 054: aviso después de arrepentirse del pago.
+  const [avisoPago, setAvisoPago] = useState(null)
 
   if (cargando) return <Cargando texto="Cargando la organización…" />
   if (error) {
@@ -584,6 +623,7 @@ export default function PaginaOrganizacion() {
         alGuardar={recargar}
       />
       {state?.mensaje && <Aviso tipo="exito">{state.mensaje}</Aviso>}
+      {avisoPago && <Aviso tipo="exito">{avisoPago}</Aviso>}
       {organizacion.estado === 'pendiente' && (
         <Aviso tipo="info">
           {organizacion.tipo === 'aseguradora' ? 'La aseguradora' : 'El estudio'} está pendiente de
@@ -620,6 +660,10 @@ export default function PaginaOrganizacion() {
             organizacion={organizacion}
             esReferente={esReferente}
             unicoMiembro={miembros.length === 1}
+            alArrepentirse={async (mensaje) => {
+              setAvisoPago(mensaje)
+              await recargar()
+            }}
           />
         )}
       </Pestanias>

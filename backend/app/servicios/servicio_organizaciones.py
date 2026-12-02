@@ -210,6 +210,35 @@ class ServicioOrganizaciones:
             self.repositorio.confirmar()
         return organizacion, token
 
+    def plazo_de_arrepentimiento(self, organizacion):
+        """Hasta cuándo puede arrepentirse el Referente del pago del alta, o None (054)."""
+        return self.pagos.plazo_de_arrepentimiento(organizacion)
+
+    def arrepentirse(self, id_organizacion, usuario):
+        """El Referente se arrepiente del pago del alta dentro de los 10 días (054).
+
+        El pago se devuelve completo (simulado mientras el cobro lo sea) y la
+        organización vuelve a quedar con el pago pendiente, sin perder sus casos
+        ni sus miembros: puede volver a pagar cuando quiera.
+
+        Raises:
+            ConflictoDatos: si pasaron más de 10 días o no hay un pago para devolver.
+        """
+        organizacion = self._como_referente(
+            id_organizacion, usuario, auditoria.ORGANIZACION_COBRO
+        )
+        cobro = self.pagos.cobro_arrepentible(organizacion)
+        if cobro is None:
+            raise ConflictoDatos(
+                "Ya no podés arrepentirte: pasaron más de 10 días desde el pago o no hay un "
+                "pago para devolver.",
+                codigo="arrepentimiento_vencido",
+            )
+        self.pagos.devolver_por_arrepentimiento(cobro, usuario)
+        organizacion.estado = ORGANIZACION_PAGO_PENDIENTE
+        self.repositorio.confirmar()
+        return organizacion
+
     def retomar_pago(self, id_organizacion, usuario):
         """Genera un enlace de pago nuevo para una organización con el pago pendiente.
 

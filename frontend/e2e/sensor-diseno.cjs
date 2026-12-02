@@ -34,6 +34,7 @@ const PANTALLAS_POR_DEFECTO = [
   { ruta: '/estado' },
   { ruta: '/terminos' },
   { ruta: '/privacidad' },
+  { ruta: '/acuerdo-de-datos' }, // 054
   { ruta: '/', sesion: true },
   { ruta: '/casos', sesion: true },
   { ruta: '/casos/nuevo', sesion: true },

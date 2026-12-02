@@ -407,3 +407,16 @@ Investigación completa en `docs/investigacion/2026-10-30-conjuntos-de-datos-ima
 
 - **Medir antes de corregir**: no hay información confiable de qué metadatos entrega el iPhone al subir una foto desde el navegador (las fuentes se contradicen y dependen de la versión de iOS y del camino elegido). Se construyó una página de diagnóstico para medirlo con dispositivos reales antes de decidir el camino recomendado.
 - **El problema de ELA no era el análisis sino su visualización**: el mapa se normalizaba al punto más brillante y amplificaba el ruido de compresión de una foto sin cambios. Un piso de escala absoluto bajó los píxeles «encendidos» de una foto limpia de ~7 % a <1 %. Cambiar la calidad de recompresión se probó y se descartó con datos.
+
+## Cumplimiento legal dentro de la plataforma (054, 2026-12-01 y 2026-12-02)
+
+- **Lo legal también se hace cumplir en el software**, no solo en un texto:
+  - la API se frena hasta aceptar los Términos vigentes;
+  - no se crea una organización sin el acuerdo de datos;
+  - no se sube una foto sin la declaración de derecho sobre ella.
+
+  Cada aceptación queda en la auditoría con la versión del texto.
+- **Datos sensibles**: las fotos de accidentes laborales pueden mostrar lesiones (datos de salud). Se pide consentimiento expreso, pero el art. 7 de la Ley 25.326 limita su tratamiento a «razones de interés general autorizadas por ley». Queda como límite legal abierto (CP-45), honesto para la defensa.
+- **Encargado del tratamiento**: con las fotos de los casos, evidentIA actúa por cuenta del cliente (art. 25). Lo pone por escrito el acuerdo que acepta cada organización.
+- **Plazos de la ley** publicados en la Política de Privacidad: 10 días corridos para el acceso (art. 14) y 5 días hábiles para rectificar o suprimir (art. 16).
+

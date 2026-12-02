@@ -14,6 +14,7 @@ from pruebas.conftest import (
     CONTRASENIA_VALIDA,
     ID_SEGUROS_GALICIA,
     aprobar_organizacion,
+    crear_estudio_pagado,
     datos_registro,
     entradas_auditoria,
     extraer_token,
@@ -267,3 +268,46 @@ def test_rechazar_un_estudio_no_desactiva_la_cuenta(aplicacion, correos, ana):
     assert "Tu cuenta sigue activa" in aviso.texto and "Matrícula no válida." in aviso.texto
     with aplicacion.app_context():
         assert Cobro.query.one().estado == "devuelto"
+
+
+def test_arrepentirse_del_pago_dentro_de_los_10_dias(aplicacion, cuenta):
+    """054: el Referente recupera el pago del alta en un paso; después de 10 días, no."""
+    # pylint: disable=import-outside-toplevel
+    from datetime import timedelta
+
+    from app.extensiones import db
+    from app.modelos.cobro import Cobro
+
+    ana = cuenta("ana@ejemplo.com")
+    beto = cuenta("beto@ejemplo.com", nombre="Beto")
+    id_org = crear_estudio_pagado(ana)
+    organizacion = ana.get(f"/api/organizaciones/{id_org}").get_json()["organizacion"]
+    assert organizacion["arrepentimiento_hasta"]
+
+    assert beto.post(f"/api/organizaciones/{id_org}/arrepentimiento").status_code in (403, 404)
+
+    respuesta = ana.post(f"/api/organizaciones/{id_org}/arrepentimiento")
+    assert respuesta.status_code == 200
+    assert respuesta.get_json()["organizacion"]["estado"] == "pago_pendiente"
+    assert respuesta.get_json()["organizacion"]["arrepentimiento_hasta"] is None
+    with aplicacion.app_context():
+        cobro = Cobro.query.filter_by(id_organizacion=id_org).one()
+        assert cobro.estado == "devuelto" and cobro.devuelto_en is not None
+    operaciones = [e["detalle"]["operacion"] for e in entradas_auditoria(
+        aplicacion, "organizacion.cobro"
+    )]
+    assert operaciones[-1] == "arrepentimiento"
+    otra_vez = ana.post(f"/api/organizaciones/{id_org}/arrepentimiento")
+    assert otra_vez.status_code == 409
+    assert otra_vez.get_json()["codigo"] == "arrepentimiento_vencido"
+
+    # Con otra organización, pasados los 10 días ya no se puede.
+    id_otra = crear_estudio_pagado(ana, nombre="Estudio Dos")
+    with aplicacion.app_context():
+        cobro = Cobro.query.filter_by(id_organizacion=id_otra).one()
+        cobro.acreditado_en -= timedelta(days=11)
+        db.session.commit()
+    vencido = ana.post(f"/api/organizaciones/{id_otra}/arrepentimiento")
+    assert vencido.status_code == 409
+    datos = ana.get(f"/api/organizaciones/{id_otra}").get_json()["organizacion"]
+    assert datos["arrepentimiento_hasta"] is None and datos["estado"] == "activa"

@@ -77,7 +77,7 @@ implementación siguiendo tareas.md, con pruebas
 | 051 | [reCAPTCHA de Google en los formularios públicos](051-recaptcha/especificacion.md) | 10 | RNF02 | Implementada; falta probarla con las claves reales (2026-11-26) |
 | 052 | [Catálogo de aseguradoras de la SSN, actualizado solo](052-catalogo-ssn-automatico/especificacion.md) | 10 | RN36, RN37 | Implementada; falta verla en producción (2026-11-26) |
 | 053 | [Monitoreo y alertas con CloudWatch](053-monitoreo/especificacion.md) | 10 | RNF15, RNF16 | Implementada; falta aplicarla en AWS (2026-11-26) |
-| 054 | [Cumplimiento legal dentro de la plataforma](054-cumplimiento-legal/especificacion.md) | 10 | RNF08, RF53 | En curso: consentimiento de la persona afectada hecho (2026-12-01) |
+| 054 | [Cumplimiento legal dentro de la plataforma](054-cumplimiento-legal/especificacion.md) | 10 | RNF08, RF53 | Implementada; falta la revisión de los tutores (2026-12-02) |
 | 037 | [Revisión integral: acceso, pantallas, siniestros e informe breve](037-acceso-y-pantallas/especificacion.md) | 10 | RNF10, RNF12, RF44 | En curso: aplicado lo pedido por la autora el 2026-11-05; quedan la presentación y la integración |
 | 036 | [Arnés para el trabajo asistido por IA](036-arnes/especificacion.md) | 10 | RNF02, RNF17, RNF19 | Implementada (ganchos, `/cerrar-etapa`, mapa y registro del arnés, ADR-0021) |
 

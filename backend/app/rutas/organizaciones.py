@@ -247,6 +247,22 @@ def cambiar_plan(id_organizacion):
     }), 201
 
 
+@organizaciones_bp.post("/<int:id_organizacion>/arrepentimiento")
+@login_required
+def arrepentirse(id_organizacion):
+    """Devuelve el pago del alta dentro de los 10 días; vuelve al pago pendiente (054)."""
+    servicio = _servicio()
+    usuario = usuario_actual()
+    servicio.arrepentirse(id_organizacion, usuario)
+    organizacion, membresia = servicio.obtener(id_organizacion, usuario)
+    return jsonify({
+        "organizacion": organizacion_a_dict(organizacion, membresia, servicio),
+        "mensaje": (
+            "Te arrepentiste del pago: se devuelve completo. Podés volver a pagar cuando quieras."
+        ),
+    })
+
+
 @organizaciones_bp.post("/<int:id_organizacion>/cobro")
 @login_required
 def retomar_pago(id_organizacion):

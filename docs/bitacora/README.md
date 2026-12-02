@@ -90,3 +90,4 @@ Un archivo por entrada: `AAAA-MM-DD-tema.md`, con las secciones:
 | 2026-11-26 | [Catálogo de aseguradoras de la SSN, actualizado solo](2026-11-26-catalogo-ssn.md) |
 | 2026-11-26 | [Monitoreo y alertas con CloudWatch](2026-11-26-monitoreo.md) |
 | 2026-12-01 | [Análisis crítico del proyecto y consentimiento de la persona afectada](2026-12-01-analisis-critico-y-consentimiento.md) |
+| 2026-12-02 | [Cumplimiento legal dentro de la plataforma (054)](2026-12-02-cumplimiento-legal.md) |

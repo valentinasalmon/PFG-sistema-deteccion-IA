@@ -23,6 +23,7 @@ Realiza: RF10, RF20 (CA2); RN15, RN38; CP-01, CP-34.
 """
 import hashlib
 import secrets
+from datetime import timedelta
 
 from app.modelos.cobro import (
     COBRO_ACREDITADO,
@@ -40,6 +41,8 @@ from app.servicios import auditoria
 from app.servicios.errores import AccesoDenegado, ErrorValidacion, NoEncontrado
 from app.utilidades.tiempo import ahora_utc
 
+# 054: plazo para arrepentirse del pago del alta (Términos, punto 6).
+PLAZO_ARREPENTIMIENTO = timedelta(days=10)
 MENSAJE_COBRO_INVALIDO = "El enlace de pago no existe o ya no es válido."
 LETRAS_REFERENCIA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sin 0, O, 1 ni I: se leen mal
 
@@ -217,6 +220,35 @@ class ServicioPagos:
             if pendiente is not None:
                 self._avisar_administradores(pendiente)
         return self.a_dict(cobro)
+
+    def cobro_arrepentible(self, organizacion):
+        """El cobro del alta que todavía admite el arrepentimiento, o None (054).
+
+        Es el pago del alta de la organización, acreditado hace menos de
+        ``PLAZO_ARREPENTIMIENTO`` (10 días).
+        """
+        limite = ahora_utc() - PLAZO_ARREPENTIMIENTO
+        return next((
+            cobro for cobro in self.repositorio.acreditados_de(organizacion.id)
+            if cobro.motivo == MOTIVO_ALTA and cobro.acreditado_en
+            and cobro.acreditado_en >= limite
+        ), None)
+
+    def plazo_de_arrepentimiento(self, organizacion):
+        """Hasta cuándo puede arrepentirse el Referente, o None si ya no puede (054)."""
+        cobro = self.cobro_arrepentible(organizacion)
+        return cobro.acreditado_en + PLAZO_ARREPENTIMIENTO if cobro else None
+
+    def devolver_por_arrepentimiento(self, cobro, usuario):
+        """Devuelve (simulado) el cobro del alta por arrepentimiento; no confirma (054)."""
+        cobro.estado = COBRO_DEVUELTO
+        cobro.devuelto_en = ahora_utc()
+        self.registro.registrar(
+            auditoria.ORGANIZACION_COBRO, auditoria.EXITOSO, usuario=usuario,
+            recurso=(auditoria.TIPO_ORGANIZACION, cobro.id_organizacion),
+            detalle={"operacion": "arrepentimiento", "referencia": cobro.referencia,
+                     "plan": cobro.plan, "simulado": True},
+        )
 
     def devolver_cobros(self, organizacion, usuario):
         """Devuelve (simulado) lo cobrado a una organización; no confirma.

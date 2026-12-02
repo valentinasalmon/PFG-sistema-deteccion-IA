@@ -648,3 +648,39 @@ describe('plan y pago del cambio de plan (funcionalidades 014 y 032)', () => {
     expect(await screen.findByRole('button', { name: 'pasá a un plan con más lugares' })).toBeInTheDocument()
   })
 })
+
+describe('arrepentirse del pago (054)', () => {
+  it('dentro del plazo, el Referente recupera el pago en un paso', async () => {
+    let organizacion = { ...ORGANIZACION, arrepentimiento_hasta: '2026-12-11T10:00:00' }
+    const { solicitudes } = apiDeOrganizacion({
+      extra: {
+        'GET /api/organizaciones/3': () => ({ cuerpo: { organizacion } }),
+        'POST /api/organizaciones/3/arrepentimiento': () => {
+          organizacion = { ...organizacion, estado: 'pago_pendiente', arrepentimiento_hasta: null }
+          return {
+            cuerpo: {
+              organizacion,
+              mensaje: 'Te arrepentiste del pago: se devuelve completo. Podés volver a pagar cuando quieras.',
+            },
+          }
+        },
+      },
+    })
+    const { usuario } = renderizarEn('/organizaciones/3')
+    await usuario.click(await screen.findByRole('tab', { name: 'Ajustes' }))
+    expect(screen.getByText(/Hasta el 11\/12\/2026 podés arrepentirte/)).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Arrepentirme del pago' }))
+    await usuario.click(screen.getByRole('button', { name: 'Sí, devolver el pago' }))
+
+    expect(await screen.findByText(/Te arrepentiste del pago/)).toBeInTheDocument()
+    expect(solicitudes.some((s) => s.metodo === 'POST' && s.ruta === '/api/organizaciones/3/arrepentimiento')).toBe(true)
+  })
+
+  it('fuera del plazo no se ofrece', async () => {
+    apiDeOrganizacion({ organizacion: { ...ORGANIZACION, arrepentimiento_hasta: null } })
+    const { usuario } = renderizarEn('/organizaciones/3')
+    await usuario.click(await screen.findByRole('tab', { name: 'Ajustes' }))
+    expect(screen.queryByRole('button', { name: 'Arrepentirme del pago' })).not.toBeInTheDocument()
+  })
+})

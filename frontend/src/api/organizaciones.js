@@ -118,6 +118,11 @@ export function cambiarPlan(idOrganizacion, plan) {
 }
 
 /** Enlace de pago nuevo para una organización con el pago pendiente (032). */
+/** Devuelve el pago del alta dentro de los 10 días (054); la organización vuelve al pago pendiente. */
+export function arrepentirseDelPago(idOrganizacion) {
+  return solicitar('POST', `/api/organizaciones/${idOrganizacion}/arrepentimiento`)
+}
+
 export function retomarPago(idOrganizacion) {
   return solicitar('POST', `/api/organizaciones/${idOrganizacion}/cobro`)
 }
