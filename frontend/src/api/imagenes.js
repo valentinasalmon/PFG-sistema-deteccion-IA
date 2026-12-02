@@ -16,6 +16,8 @@ export function listarImagenes(idCaso) {
 export function cargarImagen(idCaso, archivo) {
   const formulario = new FormData()
   formulario.append('archivo', archivo)
+  // 054: solo se llama después de que la persona declaró tener derecho a usar las fotos.
+  formulario.append('declaracion', 'true')
   return solicitar('POST', base(idCaso), formulario)
 }
 

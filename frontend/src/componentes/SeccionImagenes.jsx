@@ -20,6 +20,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { solicitarAnalisis } from '../api/analisis.js'
+import { Link } from 'react-router'
 import { cargarImagen, eliminarImagen, enlaceDeDescarga, listarImagenes } from '../api/imagenes.js'
 import { useDatos } from '../hooks/useDatos.js'
 import { useEnlaceCelular } from '../hooks/useEnlaceCelular.js'
@@ -63,6 +64,8 @@ function Carga({ idCaso, tamanioMaximo, alTerminar, alCargar }) {
   const [resultados, setResultados] = useState([])
   const [panel, setPanel] = useState(null)
   const [arrastrando, setArrastrando] = useState(false)
+  // 054: antes de subir desde la computadora, quien carga declara que tiene derecho a usar las fotos.
+  const [declara, setDeclara] = useState(false)
   const celular = useEnlaceCelular(idCaso, alTerminar)
   const maximoMb = Math.round(tamanioMaximo / (1024 * 1024))
 
@@ -106,7 +109,7 @@ function Carga({ idCaso, tamanioMaximo, alTerminar, alCargar }) {
     evento.preventDefault()
     setArrastrando(false)
     const archivos = Array.from(evento.dataTransfer?.files ?? [])
-    if (archivos.length && !cargando) cargar(archivos)
+    if (archivos.length && !cargando && declara) cargar(archivos)
   }
 
   const qrVisible = panel === 'celular' && Boolean(celular.enlace)
@@ -140,6 +143,16 @@ function Carga({ idCaso, tamanioMaximo, alTerminar, alCargar }) {
       </div>
       {/* El campo queda oculto a la vista y la etiqueta funciona como botón;
           el foco del teclado se marca en la etiqueta con CSS. */}
+      <label className="opcion carga-imagenes__declaracion">
+        <input type="checkbox" checked={declara} onChange={(evento) => setDeclara(evento.target.checked)} />
+        <span>
+          Declaro que tengo derecho a usar estas fotos para este caso o siniestro (
+          <Link to="/terminos" target="_blank" rel="noopener">
+            Términos de Uso
+          </Link>
+          , punto 4).
+        </span>
+      </label>
       <input
         id={idCampo}
         type="file"
@@ -147,7 +160,7 @@ function Carga({ idCaso, tamanioMaximo, alTerminar, alCargar }) {
         multiple
         className="solo-lectores"
         onChange={alElegir}
-        disabled={Boolean(cargando)}
+        disabled={Boolean(cargando) || !declara}
       />
       <div className="opciones-carga">
         <OpcionDeCarga
@@ -155,9 +168,14 @@ function Carga({ idCaso, tamanioMaximo, alTerminar, alCargar }) {
           titulo="Desde esta computadora"
           texto="Elegí los archivos o arrastralos hasta acá."
         >
-          <label htmlFor={idCampo} className="boton">
+          <label
+            htmlFor={idCampo}
+            className={`boton${declara ? '' : ' boton--deshabilitado'}`}
+            aria-disabled={declara ? undefined : 'true'}
+          >
             Elegir imágenes
           </label>
+          {!declara && <p className="nota">Marcá la declaración para elegir las imágenes.</p>}
         </OpcionDeCarga>
         <OpcionDeCarga
           icono="celular"

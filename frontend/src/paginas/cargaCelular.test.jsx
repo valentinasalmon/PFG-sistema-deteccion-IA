@@ -142,6 +142,7 @@ describe('página del celular (RF53 CA2 a CA4)', () => {
           numero: 'CASO-2026-000123',
           vence_en: '2099-01-01T12:15:00',
           restantes,
+          declaracion: 'Declaro que tengo derecho a usar estas fotos para este caso o siniestro.',
           tamanio_maximo: 20 * 1024 * 1024,
         },
       }),
@@ -159,6 +160,9 @@ describe('página del celular (RF53 CA2 a CA4)', () => {
     const galeria = screen.getByLabelText('Elegir de la galería')
     expect(galeria.getAttribute('accept')).toContain('image/heic')
 
+    // 054: hasta declarar, no se puede subir.
+    expect(galeria).toBeDisabled()
+    await usuario.click(screen.getByRole('checkbox', { name: /Declaro que tengo derecho/ }))
     await usuario.upload(galeria, [archivo('IMG_0001.jpg'), archivo('IMG_0002.jpg')])
 
     const lista = await screen.findByRole('list', { name: 'Fotos subidas' })
@@ -232,6 +236,7 @@ describe('página del celular (RF53 CA2 a CA4)', () => {
       'GET /api/carga/token-fin': {
         cuerpo: {
           numero: 'CASO-2026-000123', vence_en: '2099-01-01T12:15:00', restantes: 30,
+          declaracion: 'Declaro que tengo derecho a usar estas fotos para este caso o siniestro (Términos de Uso, punto 4).',
           tamanio_maximo: 20 * 1024 * 1024,
         },
       },
@@ -242,7 +247,8 @@ describe('página del celular (RF53 CA2 a CA4)', () => {
       'POST /api/carga/token-fin/fin': { cuerpo: { cargas: 1, mensaje: 'Listo: se cargó 1 foto.' } },
     })
     const { usuario } = renderizarEn('/cargar/token-fin')
-    await usuario.upload(await screen.findByLabelText('Elegir de la galería'), [archivo('a.jpg')])
+    await usuario.click(await screen.findByRole('checkbox', { name: /Declaro que tengo derecho/ }))
+    await usuario.upload(screen.getByLabelText('Elegir de la galería'), [archivo('a.jpg')])
     await usuario.click(await screen.findByRole('button', { name: 'Terminar' }))
 
     expect(await screen.findByRole('heading', { name: '¡Listo!' })).toBeInTheDocument()

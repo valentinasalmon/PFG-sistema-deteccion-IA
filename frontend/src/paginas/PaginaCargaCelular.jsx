@@ -138,13 +138,15 @@ function ResultadosDeSubida({ subiendo, resultados, titulo }) {
 }
 
 function CargaDesdeMiCelular({ token, datos, recargar }) {
-  const { subiendo, resultados, subir } = useSubida(token, datos, recargar)
+  // 054: quien usa el QR declara que tiene derecho a usar las fotos para el caso.
+  const [declara, setDeclara] = useState(false)
+  const { subiendo, resultados, subir } = useSubida(token, datos, recargar, true)
   const [final, setFinal] = useState(null)
   const [terminando, setTerminando] = useState(false)
   const [errorFinal, setErrorFinal] = useState(null)
   const subidas = resultados.filter((resultado) => resultado.ok).length
   const sinLugar = datos.restantes <= 0
-  const deshabilitado = Boolean(subiendo) || sinLugar
+  const deshabilitado = Boolean(subiendo) || sinLugar || !declara
 
   // 038: «Terminar» cierra el QR; después ya no se puede volver a usar.
   async function terminar() {
@@ -187,7 +189,12 @@ function CargaDesdeMiCelular({ token, datos, recargar }) {
           plan desde la computadora.
         </Aviso>
       )}
+      <label className="carga-movil__declaracion">
+        <input type="checkbox" checked={declara} onChange={(evento) => setDeclara(evento.target.checked)} />
+        <span>{datos.declaracion}</span>
+      </label>
       <BotonesDeFoto deshabilitado={deshabilitado} alElegir={subir} />
+      {!declara && <p className="nota carga-movil__ayuda">Marcá la declaración para continuar.</p>}
       <p className="nota">
         Sacar la foto en el momento conserva más datos, como la ubicación. Al elegirla de la galería, algunos
         celulares quitan la ubicación.

@@ -54,7 +54,7 @@ def test_la_verificacion_del_informe_muestra_la_version(aplicacion, ana):
     Image.new("RGB", (64, 48), (9, 9, 9)).save(salida, "PNG")
     imagen = ana.post(
         f"/api/casos/{id_caso}/imagenes",
-        data={"archivo": (io.BytesIO(salida.getvalue()), "a.png")},
+        data={"declaracion": "true", "archivo": (io.BytesIO(salida.getvalue()), "a.png")},
         content_type="multipart/form-data",
     ).get_json()["imagen"]["id"]
     ana.post(f"/api/casos/{id_caso}/analisis", json={"imagenes": [imagen]})

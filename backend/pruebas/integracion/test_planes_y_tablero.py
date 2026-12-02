@@ -26,7 +26,8 @@ def _caso_con_imagen(cliente, **cambios):
     caso = cliente.post("/api/casos", json={**CASO, **cambios}).get_json()["caso"]
     imagen = cliente.post(
         f"/api/casos/{caso['id']}/imagenes",
-        data={"archivo": (io.BytesIO(_png()), "frente.png")}, content_type="multipart/form-data",
+        data={"declaracion": "true", "archivo": (io.BytesIO(_png()), "frente.png")},
+        content_type="multipart/form-data",
     ).get_json()["imagen"]
     return caso, imagen
 

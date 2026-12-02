@@ -34,7 +34,7 @@ def _caso_cerrado(cliente, con_imagen=False):
         Image.new("RGB", (64, 48), (10, 20, 30)).save(salida, "PNG")
         cliente.post(
             f"/api/casos/{caso['id']}/imagenes",
-            data={"archivo": (io.BytesIO(salida.getvalue()), "frente.png")},
+            data={"declaracion": "true", "archivo": (io.BytesIO(salida.getvalue()), "frente.png")},
             content_type="multipart/form-data",
         )
     cliente.post(f"/api/casos/{caso['id']}/estado", json={"operacion": "cerrar"})
@@ -145,7 +145,7 @@ def test_imagen_cargada_queda_sellada_con_el_simulado(aplicacion, ana):
     Image.new("RGB", (64, 48), (10, 20, 30)).save(salida, "PNG")
     imagen = ana.post(
         f"/api/casos/{caso['id']}/imagenes",
-        data={"archivo": (io.BytesIO(salida.getvalue()), "frente.png")},
+        data={"declaracion": "true", "archivo": (io.BytesIO(salida.getvalue()), "frente.png")},
         content_type="multipart/form-data",
     ).get_json()["imagen"]
 

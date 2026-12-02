@@ -20,6 +20,8 @@ let paso = 0; let fallo = false; const log = (m) => console.log(`[${++paso}] ${m
     await p.locator('label', { hasText: 'Automovilístico' }).first().click();
     await p.getByLabel('Fecha del hecho').fill('2026-10-30'); await p.getByLabel('Lugar del hecho').fill('Av. Rivadavia 5000, CABA');
     await p.getByRole('button', { name: /Crear y cargar/ }).click(); await p.waitForTimeout(2000); await foto('caso-creado'); log('caso creado: ' + (await p.locator('h1').first().textContent()));
+    // 054: antes de subir, se declara el derecho a usar las fotos.
+    await p.getByRole('checkbox', { name: /Declaro que tengo derecho/ }).check();
     await p.locator('input[type=file]').first().setInputFiles([`${imgs}/frente.jpg`, `${imgs}/editada.jpg`]); await p.waitForTimeout(4000); await foto('fotos'); log('fotos subidas: ' + (await p.locator('.galeria li, .tarjeta-imagen').count()));
     await p.getByRole('button', { name: /Analizar/ }).first().click(); log('análisis pedido');
     for (let i = 0; i < 40 && !(await p.getByText(/Análisis terminado|Generar el informe|Descargar el PDF/).first().isVisible().catch(() => false)); i++) await p.waitForTimeout(1500);

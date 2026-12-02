@@ -1,5 +1,5 @@
 /**
- * Política de Privacidad de la plataforma (texto provisorio, versión 1.0).
+ * Política de Privacidad de la plataforma (texto provisorio, versión 2.0, funcionalidad 054).
  *
  * Informa el tratamiento de datos personales conforme a la Ley N.° 25.326.
  * El texto definitivo debe validarse con los tutores.
@@ -10,8 +10,13 @@
  * autora: «ser bien técnico» y mostrar que somos apoyo). No nombra
  * proveedores de infraestructura.
  *
- * Realiza: RF01 (CA2); RNF01, RNF02, RNF06, RNF08; RN27.
+ * La 054 suma los datos de salud, el aviso de incidentes en 72 horas, dónde se
+ * alojan los datos, el acuerdo de datos de las organizaciones y los plazos de
+ * los arts. 14 y 16 de la Ley 25.326.
+ *
+ * Realiza: RF01 (CA2); RNF01, RNF02, RNF06, RNF08; RN27; 054.
  */
+import { Link } from 'react-router'
 import AvisoProvisorio from '../componentes/AvisoProvisorio.jsx'
 import DisposicionLegal from '../componentes/DisposicionLegal.jsx'
 
@@ -169,9 +174,11 @@ export default function PaginaPrivacidad() {
         intento de inicio de sesión fallido) lo conservan hasta que se cumplen esos cinco años.
       </p>
 
-      <h2>5. Seguridad</h2>
+      <h2>5. Seguridad e incidentes</h2>
       <p>
-        Las medidas concretas, con sus valores, están en el detalle técnico de esta página.
+        Las medidas concretas, con sus valores, están en el detalle técnico de esta página. Si un
+        incidente de seguridad compromete tus datos, te avisamos dentro de las 72 horas de
+        confirmado, con lo que pasó, qué datos se vieron afectados y qué hicimos.
       </p>
 
       <h2>6. Cookies y medición de uso</h2>
@@ -202,24 +209,32 @@ export default function PaginaPrivacidad() {
 
       <h2>7. Quién trata tus datos</h2>
       <p>
-        evidentIA es responsable del tratamiento. Para prestar el servicio usa proveedores que
-        tratan datos por cuenta de la plataforma: el alojamiento en la Unión Europea, el envío de
-        correos, el cobro de los planes, la verificación de identidad de las aseguradoras y, solo
-        con la huella de los archivos, la red pública Hedera. Ninguno puede usar los datos para
-        fines propios.
+        evidentIA es responsable del tratamiento de los datos de las cuentas. Con las fotos y los
+        datos de los casos actúa por cuenta de quien los carga: lo acepta cada organización en el{' '}
+        <Link to="/acuerdo-de-datos">Acuerdo de tratamiento de datos</Link>. Para prestar el
+        servicio usa proveedores que tratan datos por cuenta de la plataforma: el alojamiento, en
+        servidores de la Unión Europea, el envío de correos, el cobro de los planes, la
+        verificación de identidad de las aseguradoras y, solo con la huella de los archivos, la red
+        pública Hedera. Ninguno puede usar los datos para fines propios.
       </p>
 
       <h2>8. Tus derechos</h2>
       <p>
         Podés acceder a tus datos, rectificarlos y solicitar su supresión, conforme a la Ley N.°
-        25.326 de Protección de los Datos Personales. La Agencia de Acceso a la Información
-        Pública es el órgano de control de esa ley.
+        25.326 de Protección de los Datos Personales: el acceso se responde dentro de los 10 días
+        corridos (art. 14) y la rectificación o la supresión, dentro de los 5 días hábiles (art.
+        16). La Agencia de Acceso a la Información Pública es el órgano de control de esa ley.
       </p>
       <p>
         Desde "Mi perfil" podés corregir tus datos, descargar una copia de ellos (en PDF y en
         JSON) y eliminar tu cuenta. Al eliminarla se suprimen tus datos personales de inmediato;
         antes tenés que transferir o eliminar los casos a tu cargo y designar otro Referente en
         las organizaciones que administrás.
+      </p>
+      <p>
+        Si no tenés cuenta y aparecés en las fotos de un caso, o las subiste con un enlace, podés
+        pedirle a quien te las pidió que las borre o que te informe qué datos tiene: lo hace desde
+        el caso y queda registrado.
       </p>
     </DisposicionLegal>
   )

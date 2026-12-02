@@ -23,6 +23,17 @@ from app.servicios.errores import ConflictoDatos, ErrorValidacion, NoEncontrado
 from app.utilidades import imagenes as lector
 from app.utilidades.tiempo import ahora_utc
 
+# 054: quien carga fotos con su cuenta (computadora o QR del celular) declara que tiene
+# derecho a usarlas para el caso (Términos, punto 4). La versión queda en la auditoría.
+VERSION_DECLARACION_CARGA = "2026-12-02"
+DECLARACION_CARGA = (
+    "Declaro que tengo derecho a usar estas fotos para este caso o siniestro "
+    "(Términos de Uso, punto 4)."
+)
+MENSAJE_DECLARACION = (
+    "Para subir fotos, declará que tenés derecho a usarlas para este caso o siniestro."
+)
+
 registro_log = logging.getLogger(__name__)
 
 ESTADOS_CON_CARGA = (ESTADO_BORRADOR, ESTADO_ANALIZADO)  # RN19
@@ -204,7 +215,7 @@ class ServicioImagenes:
         return huella, formato, *dimensiones
 
     def cargar(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        self, id_caso, usuario, nombre, contenido, origen=None
+        self, id_caso, usuario, nombre, contenido, origen=None, declaracion=False
     ):
         """Valida y guarda una imagen en el caso (RF34 CA1 a CA4).
 
@@ -214,10 +225,21 @@ class ServicioImagenes:
         Cada archivo se carga con su propia solicitud: así se valida en forma
         independiente y la pantalla informa el resultado de cada uno (CA5).
 
+        ``declaracion``: quien carga declaró tener derecho a usar la foto para el
+        caso (054). Sin ella no se carga; la persona afectada la da en su enlace.
+
         Returns:
             La ``Imagen`` creada.
+
+        Raises:
+            ErrorValidacion: si falta la declaración (código ``declaracion_requerida``).
         """
         caso = self._para_modificar(id_caso, usuario, auditoria.IMAGEN_CARGA)
+        if not declaracion:
+            raise ErrorValidacion(
+                MENSAJE_DECLARACION, {"declaracion": MENSAJE_DECLARACION},
+                codigo="declaracion_requerida",
+            )
         nombre = (nombre or "imagen").strip()[:255] or "imagen"
         huella, formato, *dimensiones = self._validar_archivo(caso, usuario, nombre, contenido)
         try:
@@ -246,6 +268,7 @@ class ServicioImagenes:
                 auditoria.IMAGEN_CARGA, auditoria.EXITOSO, usuario, caso,
                 {"id_imagen": imagen.id, "nombre": nombre, "sha256": huella,
                  "tamanio": imagen.tamanio, "formato": formato,
+                 "declaracion": VERSION_DECLARACION_CARGA,
                  **({"origen": origen} if origen else {})},
             )
             self.repositorio.confirmar()

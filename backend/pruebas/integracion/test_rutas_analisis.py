@@ -39,7 +39,8 @@ def _png(color=(10, 20, 30), parametros=None, tamanio=(64, 48)):
 
 def _cargar(cliente, id_caso, contenido, nombre="foto.png"):
     respuesta = cliente.post(
-        f"/api/casos/{id_caso}/imagenes", data={"archivo": (io.BytesIO(contenido), nombre)},
+        f"/api/casos/{id_caso}/imagenes",
+        data={"declaracion": "true", "archivo": (io.BytesIO(contenido), nombre)},
         content_type="multipart/form-data",
     )
     assert respuesta.status_code == 201, respuesta.get_json()

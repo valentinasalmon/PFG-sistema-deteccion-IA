@@ -138,7 +138,7 @@ describe('pedir el análisis', () => {
 
     await usuario.click(within(seccionImagenes()).getByRole('button', { name: 'Elegir todas' }))
     expect(within(seccionImagenes()).getByRole('button', { name: /Analizar las 2 imágenes/ })).toBeEnabled()
-    await usuario.click(within(seccionImagenes()).getAllByRole('checkbox')[0])
+    await usuario.click(within(seccionImagenes()).getAllByRole('checkbox', { name: 'Incluir en el análisis' })[0])
     expect(within(seccionImagenes()).getByText('1 de 2 elegidas')).toBeInTheDocument()
   })
 

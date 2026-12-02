@@ -18,7 +18,7 @@ import { terminosPendientes, VERSION_DOCUMENTOS_LEGALES } from '../utilidades/le
 const NOVEDADES = [
   'evidentIA trata las fotos solo por cuenta de quien las carga y las borra al vencer el plazo.',
   'Las fotos pueden mostrar datos de salud: la persona afectada da su consentimiento expreso.',
-  'Podés dar de baja el plan en un paso; dentro de los 10 días se devuelve el pago.',
+  'Dentro de los 10 días de pagado el plan, podés arrepentirte en un paso y se devuelve el pago.',
   'Se publican la disponibilidad objetivo, el límite de responsabilidad y la ley aplicable.',
 ]
 

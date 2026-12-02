@@ -52,7 +52,9 @@ def cargar(id_caso):
     nombre = archivo.filename if archivo else None
     contenido = archivo.read() if archivo else b""
     servicio = _servicio()
-    imagen = servicio.cargar(id_caso, usuario_actual(), nombre, contenido)
+    # 054: la persona declara en la pantalla que tiene derecho a usar las fotos.
+    declaracion = request.form.get("declaracion") == "true"
+    imagen = servicio.cargar(id_caso, usuario_actual(), nombre, contenido, declaracion=declaracion)
     return jsonify({
         "imagen": imagen_a_dict(imagen, servicio.enlace_miniatura(imagen)),
         "mensaje": f"Se cargó «{imagen.nombre_original}».",

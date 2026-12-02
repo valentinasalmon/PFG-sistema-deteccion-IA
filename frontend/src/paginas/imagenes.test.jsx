@@ -112,6 +112,9 @@ describe('imágenes del caso', () => {
     const { usuario } = renderizarEn('/casos/7')
     await screen.findByText('Todavía no hay imágenes en este caso.')
 
+    // 054: hasta declarar el derecho a usar las fotos, no se puede elegir.
+    expect(within(seccion()).getByLabelText('Elegir imágenes')).toBeDisabled()
+    await usuario.click(within(seccion()).getByRole('checkbox', { name: /Declaro que tengo derecho/ }))
     await usuario.upload(within(seccion()).getByLabelText('Elegir imágenes'), [
       archivo('frente.jpg'),
       archivo('texto.jpg'),

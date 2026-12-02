@@ -44,6 +44,7 @@ from app.modelos.enlace_carga import TIPO_CELULAR, TIPO_PERSONA_AFECTADA, Enlace
 from app.modelos.imagen import ORIGEN_CELULAR, ORIGEN_PERSONA_AFECTADA
 from app.servicios import auditoria
 from app.servicios.errores import ConflictoDatos, ErrorValidacion, NoEncontrado
+from app.servicios.servicio_imagenes import DECLARACION_CARGA, MENSAJE_DECLARACION
 from app.utilidades.tiempo import ahora_utc
 
 VIGENCIA = timedelta(minutes=15)
@@ -235,7 +236,8 @@ class ServicioEnlacesCarga:
             "restantes": self._restantes(enlace),
         }
         if enlace.tipo == TIPO_CELULAR:
-            return {**datos, "numero": enlace.caso.numero}
+            # 054: quien usa el QR también declara tener derecho a usar las fotos.
+            return {**datos, "numero": enlace.caso.numero, "declaracion": DECLARACION_CARGA}
         caso = enlace.caso
         return {
             **datos,
@@ -287,6 +289,12 @@ class ServicioEnlacesCarga:
         """
         enlace = self._vigente(token, clave)
         es_persona_afectada = enlace.tipo == TIPO_PERSONA_AFECTADA
+        if not es_persona_afectada and not declaracion:
+            # 054: con el QR, quien carga declara tener derecho a usar las fotos.
+            raise ErrorValidacion(
+                MENSAJE_DECLARACION, {"declaracion": MENSAJE_DECLARACION},
+                codigo="declaracion_requerida",
+            )
         if es_persona_afectada and not declaracion:
             raise ErrorValidacion(
                 "Para subir fotos tenés que aceptar la declaración.",
@@ -303,7 +311,7 @@ class ServicioEnlacesCarga:
             self._registrar_declaracion(enlace)
         origen = ORIGEN_PERSONA_AFECTADA if es_persona_afectada else ORIGEN_CELULAR
         imagen = self.imagenes.cargar(
-            enlace.id_caso, enlace.usuario, nombre, contenido, origen=origen
+            enlace.id_caso, enlace.usuario, nombre, contenido, origen=origen, declaracion=True
         )
         enlace.cargas += 1
         clave_nueva = None

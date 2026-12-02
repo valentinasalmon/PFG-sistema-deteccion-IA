@@ -709,6 +709,18 @@ select.campo__control {
   transform: none;
 }
 
+/* 054: botón que es una etiqueta (por ejemplo, la del campo de archivos) y todavía no se puede usar. */
+.boton--deshabilitado {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 054: declaración antes de subir fotos desde la computadora. */
+.carga-imagenes__declaracion {
+  margin-block: 0.25rem 0.75rem;
+}
+
 .boton--secundario {
   background: var(--superficie);
   border-color: var(--linea-control);

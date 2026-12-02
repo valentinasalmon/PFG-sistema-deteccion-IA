@@ -33,7 +33,8 @@ def _token(respuesta):
 
 def _subir(cliente, token, contenido, nombre="IMG_0001.jpg", clave=None):
     return cliente.post(
-        f"/api/carga/{token}", data={"archivo": (io.BytesIO(contenido), nombre)},
+        f"/api/carga/{token}",
+        data={"declaracion": "true", "archivo": (io.BytesIO(contenido), nombre)},
         content_type="multipart/form-data", headers=_cabecera(clave),
     )
 
@@ -273,10 +274,24 @@ def test_la_carga_desde_la_computadora_queda_con_su_origen(ana, caso):
     """Cada imagen dice de dónde vino (028)."""
     respuesta = ana.post(
         f"/api/casos/{caso['id']}/imagenes",
-        data={"archivo": (io.BytesIO(_foto()), "frente.jpg")}, content_type="multipart/form-data",
+        data={"declaracion": "true", "archivo": (io.BytesIO(_foto()), "frente.jpg")},
+        content_type="multipart/form-data",
     )
     assert respuesta.status_code == 201, respuesta.get_json()
     imagenes = ana.get(f"/api/casos/{caso['id']}/imagenes").get_json()["imagenes"]
     assert imagenes[0]["origen"] == "computadora"
     detalle = ana.get(f"/api/casos/{caso['id']}").get_json()["caso"]
     assert detalle["cantidad_imagenes"] == 1 and detalle["cantidad_informes"] == 0
+
+
+def test_con_el_qr_tambien_se_declara(ana, caso):
+    """054: el celular muestra la declaración y sin aceptarla no se carga."""
+    token = _token(ana.post(f"/api/casos/{caso['id']}/enlace-carga"))
+    celular = ana.application.test_client()
+    datos = celular.get(f"/api/carga/{token}").get_json()
+    assert "Declaro que tengo derecho" in datos["declaracion"]
+    sin = celular.post(
+        f"/api/carga/{token}", data={"archivo": (io.BytesIO(_foto()), "a.jpg")},
+        content_type="multipart/form-data",
+    )
+    assert sin.status_code == 400 and sin.get_json()["codigo"] == "declaracion_requerida"

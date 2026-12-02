@@ -39,14 +39,22 @@ describe('textos legales', () => {
   })
 
   it('la Política de Privacidad informa el registro de actividad y su conservación (003)', () => {
-    render(<PaginaPrivacidad />)
+    render(
+      <MemoryRouter>
+        <PaginaPrivacidad />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('heading', { name: '4. Registro de actividad' })).toBeInTheDocument()
     expect(screen.getByText(/se conserva durante cinco años/)).toBeInTheDocument()
     expect(screen.getByText(/Nunca guarda contraseñas/)).toBeInTheDocument()
   })
 
   it('la Política de Privacidad informa la retención y la Ley 25.326', () => {
-    render(<PaginaPrivacidad />)
+    render(
+      <MemoryRouter>
+        <PaginaPrivacidad />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('heading', { level: 1, name: 'Política de Privacidad' })).toBeInTheDocument()
     expect(screen.getByText(/se conservan hasta cinco años después de cerrarlo/)).toBeInTheDocument()
     expect(screen.getAllByText(/25.326/).length).toBeGreaterThan(0)
@@ -55,7 +63,11 @@ describe('textos legales', () => {
   })
 
   it('la Política de Privacidad detalla las medidas técnicas y la medición de uso (034)', () => {
-    render(<PaginaPrivacidad />)
+    render(
+      <MemoryRouter>
+        <PaginaPrivacidad />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('heading', { name: 'Detalle técnico' })).toBeInTheDocument()
     expect(screen.getByText(/bcrypt \(costo 12\)/)).toBeInTheDocument()
     expect(screen.getByText('Apoyo, no veredicto')).toBeInTheDocument()
@@ -73,5 +85,17 @@ describe('PaginaNoEncontrada', () => {
     )
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+  })
+})
+
+describe('Acuerdo de tratamiento de datos (054)', () => {
+  it('tampoco nombra proveedores de infraestructura, como la Política de Privacidad (034)', () => {
+    render(
+      <MemoryRouter>
+        <PaginaAcuerdoDatos />
+      </MemoryRouter>,
+    )
+    expect(document.body.textContent).not.toMatch(/AWS|Amazon|Irlanda/)
+    expect(screen.getByText(/Unión\s+Europea/)).toBeInTheDocument()
   })
 })

@@ -83,7 +83,8 @@ def test_casos_por_estado_recientes_y_actividad(ana, carla):
     segundo = _crear_caso(ana, lugar="Ruta 2")
     ana.post(
         f"/api/casos/{segundo['id']}/imagenes",
-        data={"archivo": (io.BytesIO(_png()), "frente.png")}, content_type="multipart/form-data",
+        data={"declaracion": "true", "archivo": (io.BytesIO(_png()), "frente.png")},
+        content_type="multipart/form-data",
     )
     _crear_caso(carla)
 
@@ -107,7 +108,8 @@ def test_cambios_de_estado_y_analisis_en_la_actividad(ana):
     caso = _crear_caso(ana)
     id_imagen = ana.post(
         f"/api/casos/{caso['id']}/imagenes",
-        data={"archivo": (io.BytesIO(_png()), "frente.png")}, content_type="multipart/form-data",
+        data={"declaracion": "true", "archivo": (io.BytesIO(_png()), "frente.png")},
+        content_type="multipart/form-data",
     ).get_json()["imagen"]["id"]
     ana.post(f"/api/casos/{caso['id']}/analisis", json={"imagenes": [id_imagen]})
     ana.post(f"/api/casos/{caso['id']}/estado", json={"operacion": "cerrar"})
@@ -200,7 +202,8 @@ def test_analisis_en_curso(aplicacion, ana):
     caso = _crear_caso(ana)
     id_imagen = ana.post(
         f"/api/casos/{caso['id']}/imagenes",
-        data={"archivo": (io.BytesIO(_png()), "frente.png")}, content_type="multipart/form-data",
+        data={"declaracion": "true", "archivo": (io.BytesIO(_png()), "frente.png")},
+        content_type="multipart/form-data",
     ).get_json()["imagen"]["id"]
     ana.post(f"/api/casos/{caso['id']}/analisis", json={"imagenes": [id_imagen]})
 

@@ -87,10 +87,10 @@ export default function PaginaTerminos() {
         Administrador rechaza una organización, el pago se devuelve.
       </p>
       <p>
-        El Referente puede dar de baja el plan desde la página de la organización, en un solo
-        paso. Dentro de los <strong>10 días</strong> de pagado, la baja se considera un
-        arrepentimiento y el pago se devuelve completo; después, el plan sigue activo hasta el fin
-        del período pagado.
+        Dentro de los <strong>10 días</strong> de acreditado el pago del plan de una organización
+        nueva, el Referente puede arrepentirse desde la página de la organización, en un solo paso:
+        el pago se devuelve completo y la organización vuelve a quedar con el pago pendiente, sin
+        perder sus casos. Los planes de este proyecto no se renuevan solos.
       </p>
 
       <h2>7. Disponibilidad y soporte</h2>

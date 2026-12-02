@@ -42,7 +42,7 @@ def imagen_de_prueba(formato="PNG", color=(200, 30, 30), tamanio=(64, 48), modo=
 def _cargar(cliente, id_caso, contenido, nombre="foto.png"):
     return cliente.post(
         f"/api/casos/{id_caso}/imagenes",
-        data={"archivo": (io.BytesIO(contenido), nombre)},
+        data={"declaracion": "true", "archivo": (io.BytesIO(contenido), nombre)},
         content_type="multipart/form-data",
     )
 
@@ -413,3 +413,20 @@ def test_cargar_heic_del_iphone(aplicacion, ana, caso):
     assert (_directorio(aplicacion) / clave).read_bytes() == contenido
     assert (_directorio(aplicacion) / miniatura).read_bytes().startswith(b"\xff\xd8\xff")
     assert tipo == "image/heic"
+
+
+def test_sin_la_declaracion_no_se_carga(aplicacion, ana, caso):
+    """054: quien carga declara que tiene derecho a usar la foto; la versión queda auditada."""
+    # pylint: disable=import-outside-toplevel
+    from pruebas.conftest import entradas_auditoria
+
+    sin = ana.post(
+        f"/api/casos/{caso['id']}/imagenes",
+        data={"archivo": (io.BytesIO(imagen_de_prueba()), "foto.png")},
+        content_type="multipart/form-data",
+    )
+    assert sin.status_code == 400
+    assert sin.get_json()["codigo"] == "declaracion_requerida"
+    assert _cargar(ana, caso["id"], imagen_de_prueba()).status_code == 201
+    carga = entradas_auditoria(aplicacion, "imagen.carga")[-1]
+    assert carga["detalle"]["declaracion"] == "2026-12-02"

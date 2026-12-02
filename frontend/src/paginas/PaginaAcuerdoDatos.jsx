@@ -53,22 +53,25 @@ export default function PaginaAcuerdoDatos() {
       </p>
 
       <h2>5. Quiénes ayudan a prestar el servicio</h2>
+      <p>
+        Proveedores que tratan los datos solo por cuenta de evidentIA y no pueden usarlos para fines
+        propios:
+      </p>
       <ul>
         <li>
-          <strong>Amazon Web Services</strong> (Irlanda, Unión Europea): servidores, almacenamiento
-          cifrado y correo.
+          <strong>Alojamiento y correo</strong>: servidores y almacenamiento cifrado en la Unión
+          Europea, y el envío de los correos de la plataforma.
         </li>
         <li>
-          <strong>Hedera</strong>: recibe solo la huella digital de cada foto e informe, nunca la foto
-          ni los datos del caso.
+          <strong>Sello de tiempo</strong>: la red pública Hedera recibe solo la huella digital de cada
+          foto e informe, nunca la foto ni los datos del caso.
         </li>
         <li>
-          <strong>Google</strong>: inicio de sesión con Google y protección contra programas
-          automáticos (reCAPTCHA), sin acceso a los casos.
+          <strong>Inicio de sesión y protección contra robots</strong>: Google, sin acceso a los casos.
         </li>
         <li>
-          <strong>El proveedor de cobros</strong> y, para las aseguradoras, <strong>el proveedor de
-          verificación de identidad</strong>: solo los datos necesarios para cobrar y verificar.
+          <strong>Cobro de los planes y verificación de identidad</strong> de las aseguradoras: solo los
+          datos necesarios para cobrar y verificar.
         </li>
       </ul>
 
