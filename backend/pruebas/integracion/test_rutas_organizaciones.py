@@ -20,7 +20,10 @@ from pruebas.conftest import (
     pagar,
 )
 
-ORGANIZACION = {"nombre": "Estudio Pérez", "tipo": "estudio_juridico", "telefono": "11 5555-0000"}
+ORGANIZACION = {
+    "nombre": "Estudio Pérez", "tipo": "estudio_juridico", "telefono": "11 5555-0000",
+    "acepta_acuerdo_datos": True,
+}
 
 
 @pytest.fixture

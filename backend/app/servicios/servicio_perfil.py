@@ -77,6 +77,27 @@ class ServicioPerfil:
             )
         return self.repositorio.guardar(usuario)
 
+    def terminos_pendientes(self, usuario):
+        """Si la persona aceptó una versión de los Términos anterior a la vigente (054)."""
+        return usuario.version_terminos != self.configuracion["VERSION_TERMINOS"]
+
+    def aceptar_terminos(self, usuario):
+        """Registra que la persona aceptó la versión vigente de los Términos (054).
+
+        Queda en la auditoría con la versión anterior y la nueva. Aceptar la
+        misma versión otra vez no cambia nada.
+        """
+        vigente = self.configuracion["VERSION_TERMINOS"]
+        if usuario.version_terminos == vigente:
+            return usuario
+        anterior = usuario.version_terminos
+        usuario.version_terminos = vigente
+        self.registro.registrar(
+            auditoria.CUENTA_ACEPTACION_TERMINOS, auditoria.EXITOSO, usuario=usuario,
+            recurso=usuario, detalle={"anterior": anterior, "version": vigente},
+        )
+        return self.repositorio.guardar(usuario)
+
     def _exigir_contrasenia(self, usuario, contrasenia, campo, accion):
         """Verifica la contraseña actual; si no coincide, registra el intento fallido."""
         if not contrasenias.verificar(contrasenia, usuario.hash_contrasenia):

@@ -115,6 +115,8 @@ def datos_registro(**cambios):
         "perfil": "abogado",
         "colegio": "CPACF",
         "acepta_terminos": True,
+        # 054: si la cuenta crea un estudio o una aseguradora, acepta el acuerdo de datos.
+        "acepta_acuerdo_datos": True,
     }
     datos.update(cambios)
     return datos
@@ -195,7 +197,8 @@ def aprobar_organizacion(cliente_web, id_organizacion):
 def crear_estudio_pagado(cliente_web, nombre="Estudio Pérez", **datos):
     """Crea un estudio jurídico, simula el pago, lo aprueba y devuelve su id."""
     respuesta = cliente_web.post(
-        "/api/organizaciones", json={"nombre": nombre, "tipo": "estudio_juridico", **datos}
+        "/api/organizaciones",
+        json={"nombre": nombre, "tipo": "estudio_juridico", "acepta_acuerdo_datos": True, **datos},
     )
     assert respuesta.status_code == 201, respuesta.get_json()
     pagar(cliente_web, respuesta)

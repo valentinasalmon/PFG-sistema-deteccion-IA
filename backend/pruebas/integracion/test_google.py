@@ -88,7 +88,7 @@ def completar(cliente, **cambios):
     """Completa el registro pendiente con datos de abogado."""
     datos = {
         "nombre": "Ana", "apellido": "López", "perfil": "abogado",
-        "colegio": "CPACF", "acepta_terminos": True,
+        "colegio": "CPACF", "acepta_terminos": True, "acepta_acuerdo_datos": True,
     }
     datos.update(cambios)
     return cliente.post("/api/google/registro", json=datos)

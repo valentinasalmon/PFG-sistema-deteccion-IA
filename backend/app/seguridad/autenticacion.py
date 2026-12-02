@@ -5,12 +5,13 @@
 - Cierra la sesión que superó la duración máxima, aunque haya actividad (CA12),
   y registra el cierre en la auditoría (CA6 de la 003).
 - Regenera el identificador de sesión al iniciar sesión (RNF01 CA6).
+- Frena la API mientras la persona no acepte la versión vigente de los Términos (054).
 
-Realiza: RF03, RF04; RNF01 (CA4, CA6); RNF06.
+Realiza: RF03, RF04; RNF01 (CA4, CA6); RNF06; 054.
 """
 from datetime import datetime
 
-from flask import current_app, jsonify, session
+from flask import current_app, jsonify, request, session
 from flask_login import current_user, login_user, logout_user
 
 from app.extensiones import gestor_sesiones
@@ -44,12 +45,32 @@ def _controlar_duracion_maxima():
         cerrar_sesion(MOTIVO_CIERRE_DURACION_MAXIMA)
 
 
+# 054: con los Términos sin aceptar solo se puede consultar o cerrar la sesión y, desde el
+# perfil, aceptarlos, descargar los datos o eliminar la cuenta (si no se aceptan).
+RUTAS_SIN_TERMINOS = ("/api/sesion", "/api/perfil", "/api/salud", "/api/recaptcha")
+
+
+def _exigir_terminos_vigentes():
+    """Frena la API si la persona aceptó una versión anterior de los Términos (054)."""
+    if not current_user.is_authenticated or not request.path.startswith("/api/"):
+        return None
+    if current_user.version_terminos == current_app.config["VERSION_TERMINOS"]:
+        return None
+    if request.path.startswith(RUTAS_SIN_TERMINOS):
+        return None
+    return jsonify({
+        "mensaje": "Para seguir, aceptá la versión nueva de los Términos de Uso.",
+        "codigo": "terminos_pendientes",
+    }), 403
+
+
 def configurar_autenticacion(aplicacion):
-    """Registra Flask-Login y el control de duración máxima en la aplicación."""
+    """Registra Flask-Login, el control de duración máxima y el de los Términos vigentes."""
     gestor_sesiones.init_app(aplicacion)
     gestor_sesiones.user_loader(_cargar_usuario)
     gestor_sesiones.unauthorized_handler(_sin_sesion)
     aplicacion.before_request(_controlar_duracion_maxima)
+    aplicacion.before_request(_exigir_terminos_vigentes)
 
 
 def usuario_actual():

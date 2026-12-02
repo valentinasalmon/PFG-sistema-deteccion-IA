@@ -95,7 +95,7 @@ describe('ReglasContrasenia', () => {
 describe('AvisoProvisorio', () => {
   it('muestra la versión vigente de los textos legales', () => {
     render(<AvisoProvisorio />)
-    expect(screen.getByText(/Versión 1.0/)).toHaveTextContent('Texto provisorio')
+    expect(screen.getByText(/Versión 2.0/)).toHaveTextContent('Texto provisorio')
   })
 })
 

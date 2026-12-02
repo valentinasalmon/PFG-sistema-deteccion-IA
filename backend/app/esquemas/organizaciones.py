@@ -29,6 +29,8 @@ class SolicitudOrganizacion(EsquemaBase):
     telefono: Optional[str] = Field(default=None, max_length=30)
     # Plan que se paga al crear el estudio (funcionalidad 032); Básico si falta.
     plan: Optional[Literal["basico", "profesional"]] = None
+    # 054: el Referente acepta el Acuerdo de tratamiento de datos (lo valida el servicio).
+    acepta_acuerdo_datos: bool = False
 
     _vacios = field_validator("correo_contacto", "telefono", mode="before")(_vacio_a_nulo)
 

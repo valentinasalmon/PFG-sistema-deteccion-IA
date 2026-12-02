@@ -54,6 +54,8 @@ class SolicitudRegistro(EsquemaBase):
     colegio: Optional[str] = TextoInstitucion
     empresa: Optional[str] = TextoInstitucion
     acepta_terminos: bool
+    # 054: obligatorio si la cuenta crea un estudio o una aseguradora (lo valida el servicio).
+    acepta_acuerdo_datos: bool = False
     # Funcionalidad 021: aseguradora elegida del catálogo de la SSN, o el
     # token de la invitación con la que la persona se suma a una organización.
     id_aseguradora: Optional[int] = None
@@ -87,6 +89,8 @@ class SolicitudRegistroGoogle(EsquemaBase):
     colegio: Optional[str] = TextoInstitucion
     empresa: Optional[str] = TextoInstitucion
     acepta_terminos: bool
+    # 054: obligatorio si la cuenta crea un estudio o una aseguradora (lo valida el servicio).
+    acepta_acuerdo_datos: bool = False
     id_aseguradora: Optional[int] = None
     token_invitacion: Optional[str] = Field(default=None, max_length=500)
     nombre_estudio: Optional[str] = Field(default=None, max_length=150)
@@ -183,6 +187,8 @@ def usuario_a_dict(usuario):
         "rol": usuario.rol,
         "activo": usuario.activo,
         "en_organizacion": bool(usuario.membresias),
+        # 054: la interfaz pide aceptar los Términos si la versión no es la vigente.
+        "version_terminos": usuario.version_terminos,
     }
     if usuario.perfil == PERFIL_ABOGADO:
         datos["colegio"] = usuario.colegio

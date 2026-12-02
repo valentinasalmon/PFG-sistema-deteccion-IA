@@ -24,6 +24,8 @@ import {
   RutaSoloVisitantes,
 } from './rutas/Rutas.jsx'
 import PaginaAdministracion from './paginas/PaginaAdministracion.jsx'
+import PaginaAceptarTerminos from './paginas/PaginaAceptarTerminos.jsx'
+import PaginaAcuerdoDatos from './paginas/PaginaAcuerdoDatos.jsx'
 import PaginaCargaCelular from './paginas/PaginaCargaCelular.jsx'
 import PaginaCaso from './paginas/PaginaCaso.jsx'
 import PaginaCasos from './paginas/PaginaCasos.jsx'
@@ -74,7 +76,11 @@ export default function App() {
         <Route path="/verificar" element={<PaginaVerificarInforme />} />
         <Route path="/verificar/sin-evidentia" element={<PaginaVerificarSinEvidentia />} />
         <Route path="/verificar/:codigo" element={<PaginaVerificarInforme />} />
+        <Route element={<RutaProtegida />}>
+          <Route path="/aceptar-terminos" element={<PaginaAceptarTerminos />} />
+        </Route>
         <Route path="/terminos" element={<PaginaTerminos />} />
+        <Route path="/acuerdo-de-datos" element={<PaginaAcuerdoDatos />} />
         <Route path="/privacidad" element={<PaginaPrivacidad />} />
         <Route path="/estado" element={<PaginaEstado />} />
         <Route path="/probar-celular" element={<PaginaProbarCelular />} />

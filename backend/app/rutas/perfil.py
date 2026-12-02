@@ -58,6 +58,14 @@ def obtener():
     return jsonify({"usuario": usuario_a_dict(usuario_actual())})
 
 
+@perfil_bp.post("/terminos")
+@login_required
+def aceptar_terminos():
+    """Acepta la versión vigente de los Términos de Uso (054)."""
+    usuario = _servicio().aceptar_terminos(usuario_actual())
+    return jsonify({"usuario": usuario_a_dict(usuario), "mensaje": "Aceptaste los Términos."})
+
+
 @perfil_bp.patch("")
 @login_required
 def actualizar():

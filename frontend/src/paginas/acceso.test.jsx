@@ -14,6 +14,13 @@ const ERROR_CREDENCIALES = {
   cuerpo: { codigo: 'credenciales_invalidas', mensaje: 'El correo o la contraseña no son correctos.' },
 }
 
+/** Marca los Términos y, si la cuenta crea una organización, el acuerdo de datos (054). */
+async function aceptarCasillas(usuario) {
+  await usuario.click(screen.getByRole('checkbox', { name: /Términos de Uso/ }))
+  const acuerdo = screen.queryByRole('checkbox', { name: /Acuerdo de tratamiento de datos/ })
+  if (acuerdo) await usuario.click(acuerdo)
+}
+
 async function completarInicioDeSesion(usuario) {
   await usuario.type(await screen.findByLabelText('Correo electrónico'), 'ana@ejemplo.com')
   await usuario.type(screen.getByLabelText('Contraseña'), 'Segura12345')
@@ -187,8 +194,16 @@ describe('registro por pasos', () => {
   async function completarCuenta(usuario) {
     await usuario.type(screen.getByLabelText('Correo electrónico'), 'ana@ejemplo.com')
     await usuario.type(screen.getByLabelText('Contraseña'), 'Segura12345')
-    await usuario.click(screen.getByRole('checkbox'))
+    await aceptarCasillas(usuario)
   }
+
+  it('el abogado independiente no ve el acuerdo de datos: no crea organización (054)', async () => {
+    simularApi()
+    const { usuario } = renderizarEn('/registro')
+    await llegarALaCuenta(usuario)
+    expect(screen.getByRole('checkbox', { name: /Términos de Uso/ })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /Acuerdo de tratamiento de datos/ })).not.toBeInTheDocument()
+  })
 
   it('empieza en el paso 1 de 3 con la elección del perfil y su aclaración (CA1)', async () => {
     simularApi()
@@ -329,6 +344,7 @@ describe('registro por pasos', () => {
       id_aseguradora: 25,
       plan: 'profesional',
       acepta_terminos: true,
+      acepta_acuerdo_datos: true,
     })
   })
 
@@ -386,7 +402,7 @@ describe('registro por pasos', () => {
     expect(screen.getByText('Paso 3 de 3')).toBeInTheDocument()
     expect(screen.getByText(/demasiado común/)).toBeInTheDocument()
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('checkbox', { name: /Términos de Uso/ })).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('si el backend rechaza un dato de un paso anterior, vuelve a ese paso (CA7)', async () => {
@@ -507,7 +523,7 @@ describe('registro con pago del plan (032)', () => {
     expect(screen.getByText('Paso 2 de 3')).toBeInTheDocument()
     await usuario.type(screen.getByLabelText('Correo electrónico'), 'ana@ejemplo.com')
     await usuario.type(screen.getByLabelText('Contraseña'), 'Segura12345')
-    await usuario.click(screen.getByRole('checkbox'))
+    await aceptarCasillas(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Crear la cuenta e ir al pago' }))
 
     expect(await screen.findByRole('heading', { name: 'Pagá el plan por transferencia' })).toBeInTheDocument()
@@ -534,7 +550,7 @@ describe('registro con pago del plan (032)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Siguiente' }))
     await usuario.type(screen.getByLabelText('Correo electrónico'), 'ana@ejemplo.com')
     await usuario.type(screen.getByLabelText('Contraseña'), 'Segura12345')
-    await usuario.click(screen.getByRole('checkbox'))
+    await aceptarCasillas(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
     expect(await screen.findByRole('heading', { name: 'Revisá tu correo' })).toBeInTheDocument()
     const enviado = solicitudes.find((s) => s.ruta === '/api/cuentas/registro').cuerpo

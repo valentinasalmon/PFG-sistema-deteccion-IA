@@ -10,12 +10,15 @@
  * - RutaPortada: en ``/``, sin sesión muestra la portada pública (033) y,
  *   con sesión, deja pasar al Inicio.
  *
- * Realiza: CA12 y CA22 de la funcionalidad 002; CA1 de la 033.
+ * - Con una versión vieja de los Términos aceptada, llevan a aceptarlos (054).
+ *
+ * Realiza: CA12 y CA22 de la funcionalidad 002; CA1 de la 033; 054.
  */
 import { useEffect } from 'react'
 import { leerDestino, olvidarDestino } from '../utilidades/destino.js'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useSesion } from '../hooks/useSesion.js'
+import { terminosPendientes } from '../utilidades/legales.js'
 import Cargando from '../componentes/Cargando.jsx'
 import PaginaPortada from '../paginas/PaginaPortada.jsx'
 
@@ -29,6 +32,15 @@ const MENSAJES_SALIDA = {
 
 const SALIDAS_AL_INICIO = new Set(['cierre', 'desactivada', 'eliminada'])
 
+// 054: con los Términos sin aceptar solo se puede ir a aceptarlos, leerlos o, desde
+// «Mi perfil», descargar los datos o eliminar la cuenta.
+const RUTAS_SIN_TERMINOS = new Set(['/aceptar-terminos', '/perfil', '/terminos', '/privacidad', '/acuerdo-de-datos'])
+
+function PedirTerminos() {
+  const ubicacion = useLocation()
+  return <Navigate to="/aceptar-terminos" replace state={{ desde: `${ubicacion.pathname}${ubicacion.search}` }} />
+}
+
 export function RutaProtegida() {
   const { usuario, cargando, motivoSalida } = useSesion()
   const ubicacion = useLocation()
@@ -40,9 +52,13 @@ export function RutaProtegida() {
     const estado = SALIDAS_AL_INICIO.has(motivoSalida)
       ? { mensaje: MENSAJES_SALIDA[motivoSalida] }
       : // 038: con la consulta incluida, así el QR del PDF vuelve al análisis detallado (?etapa=analisis).
-        { desde: `${ubicacion.pathname}${ubicacion.search}`, mensaje: MENSAJES_SALIDA[motivoSalida] }
+        {
+          desde: `${ubicacion.pathname}${ubicacion.search}`,
+          mensaje: MENSAJES_SALIDA[motivoSalida],
+        }
     return <Navigate to="/iniciar-sesion" replace state={estado} />
   }
+  if (terminosPendientes(usuario) && !RUTAS_SIN_TERMINOS.has(ubicacion.pathname)) return <PedirTerminos />
   return <Outlet />
 }
 
@@ -59,6 +75,7 @@ export function RutaPortada() {
     return <Navigate to="/iniciar-sesion" replace state={{ mensaje: MENSAJES_SALIDA[motivoSalida] }} />
   }
   if (!usuario) return <PaginaPortada />
+  if (terminosPendientes(usuario)) return <PedirTerminos />
   if (destino) return <Navigate to={destino} replace />
   return <Outlet />
 }

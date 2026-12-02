@@ -11,6 +11,12 @@ export async function actualizarPerfil(cambios) {
   return usuario
 }
 
+/** Acepta la versión vigente de los Términos de Uso (054). Devuelve el usuario actualizado. */
+export async function aceptarTerminos() {
+  const { usuario } = await solicitar('POST', '/api/perfil/terminos')
+  return usuario
+}
+
 /** Cambia la contraseña indicando la actual (RF06). */
 export function cambiarContrasenia(contraseniaActual, contraseniaNueva) {
   return solicitar('POST', '/api/perfil/contrasenia', {

@@ -159,7 +159,7 @@ def test_cambio_a_correo_en_uso_se_rechaza(aplicacion, cliente, correos, registr
     otro.post("/api/cuentas/registro", json={
         "nombre": "Beto", "apellido": "Paz", "correo": "beto@ejemplo.com",
         "contrasenia": CONTRASENIA_VALIDA, "perfil": "aseguradora", "acepta_terminos": True,
-        "id_aseguradora": ID_SEGUROS_GALICIA,
+        "acepta_acuerdo_datos": True, "id_aseguradora": ID_SEGUROS_GALICIA,
     })
     assert cliente.post("/api/perfil/correo/confirmacion", json={"token": token}).status_code == 409
 

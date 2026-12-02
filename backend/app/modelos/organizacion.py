@@ -61,6 +61,9 @@ class Organizacion(db.Model):  # pylint: disable=too-few-public-methods
         server_default=ORGANIZACION_ACTIVA,
     )
     aprobada_en = db.Column(db.DateTime, nullable=True)
+    # 054: versión del Acuerdo de tratamiento de datos que aceptó el Referente al crearla, y cuándo.
+    version_acuerdo_datos = db.Column(db.String(20), nullable=True)
+    acuerdo_datos_aceptado_en = db.Column(db.DateTime, nullable=True)
     creada_en = db.Column(db.DateTime, nullable=False, default=ahora_utc)
     actualizada_en = db.Column(db.DateTime, nullable=False, default=ahora_utc, onupdate=ahora_utc)
 

@@ -148,6 +148,21 @@ class ServicioOrganizaciones:
         """Membresías del usuario, con su organización (RN06)."""
         return self.repositorio.membresias_de_usuario(usuario.id)
 
+    MENSAJE_ACUERDO = (
+        "Para crear la organización tenés que aceptar el Acuerdo de tratamiento de datos."
+    )
+
+    def _exigir_acuerdo(self, aceptado):
+        """El Referente acepta el Acuerdo de tratamiento de datos al crear la organización (054)."""
+        if not aceptado:
+            raise ErrorValidacion(
+                self.MENSAJE_ACUERDO, {"acepta_acuerdo_datos": "Aceptá el acuerdo para continuar."},
+            )
+
+    def _registrar_acuerdo(self, organizacion):
+        organizacion.version_acuerdo_datos = self.configuracion["VERSION_ACUERDO_DATOS"]
+        organizacion.acuerdo_datos_aceptado_en = ahora_utc()
+
     def crear(self, usuario, datos, confirmar=True):
         """Crea un estudio jurídico con el creador como Referente y su cobro (RF10, 032).
 
@@ -156,7 +171,8 @@ class ServicioOrganizaciones:
 
         Args:
             datos: diccionario con ``nombre``, ``tipo``, ``plan`` (Básico si
-                falta) y, opcionales, ``correo_contacto`` y ``telefono``.
+                falta), ``acepta_acuerdo_datos`` (054) y, opcionales,
+                ``correo_contacto`` y ``telefono``.
             confirmar: False cuando se crea dentro del registro de la cuenta,
                 que confirma todo junto.
 
@@ -171,6 +187,7 @@ class ServicioOrganizaciones:
         if datos["tipo"] != TIPO_ESTUDIO_JURIDICO:
             mensaje = "Solo podés crear organizaciones del tipo Estudio Jurídico."
             raise ErrorValidacion(mensaje, {"tipo": mensaje})
+        self._exigir_acuerdo(datos.get("acepta_acuerdo_datos"))
         plan = datos.get("plan") or self.configuracion["PLAN_INICIAL_ORGANIZACION"]
         self.pagos.exigir_plan(plan)
         organizacion = Organizacion(
@@ -179,12 +196,14 @@ class ServicioOrganizaciones:
             telefono=datos.get("telefono") or None,
             plan=plan, estado=ORGANIZACION_PAGO_PENDIENTE,
         )
+        self._registrar_acuerdo(organizacion)
         organizacion.membresias.append(Membresia(id_usuario=usuario.id, rol=ROL_REFERENTE))
         self.repositorio.preparar(organizacion)
         self._auditar(
             auditoria.ORGANIZACION_CREACION, auditoria.EXITOSO, usuario, organizacion,
             {"nombre": organizacion.nombre, "tipo": organizacion.tipo, "plan": organizacion.plan,
-             "estado": organizacion.estado},
+             "estado": organizacion.estado,
+             "acuerdo_datos": organizacion.version_acuerdo_datos},
         )
         _, token = self.pagos.crear_cobro(plan, organizacion=organizacion, usuario=usuario)
         if confirmar:
@@ -788,7 +807,7 @@ class ServicioOrganizaciones:
                 mensaje, {"id_aseguradora": mensaje}, codigo="aseguradora_registrada"
             )
 
-    def crear_aseguradora(self, usuario, aseguradora, plan=None):
+    def crear_aseguradora(self, usuario, aseguradora, plan=None, acepta_acuerdo_datos=False):
         """Crea la organización de una aseguradora del catálogo con el usuario como Referente.
 
         Primero espera el pago del plan (032) y después la aprobación del
@@ -802,18 +821,21 @@ class ServicioOrganizaciones:
             ConflictoDatos: si esa aseguradora ya está registrada (RN37).
         """
         self.exigir_aseguradora_libre(aseguradora)
+        self._exigir_acuerdo(acepta_acuerdo_datos)
         plan = plan or self.configuracion["PLAN_INICIAL_ORGANIZACION"]
         self.pagos.exigir_plan(plan)
         organizacion = Organizacion(
             nombre=aseguradora.denominacion, tipo=TIPO_ASEGURADORA, cuit=aseguradora.cuit,
             plan=plan, estado=ORGANIZACION_PAGO_PENDIENTE,
         )
+        self._registrar_acuerdo(organizacion)
         organizacion.membresias.append(Membresia(id_usuario=usuario.id, rol=ROL_REFERENTE))
         self.repositorio.preparar(organizacion)
         self._auditar(
             auditoria.ORGANIZACION_CREACION, auditoria.EXITOSO, usuario, organizacion,
             {"nombre": organizacion.nombre, "tipo": organizacion.tipo, "cuit": organizacion.cuit,
-             "plan": organizacion.plan, "estado": organizacion.estado, "origen": "registro"},
+             "plan": organizacion.plan, "estado": organizacion.estado, "origen": "registro",
+             "acuerdo_datos": organizacion.version_acuerdo_datos},
         )
         _, token = self.pagos.crear_cobro(plan, organizacion=organizacion, usuario=usuario)
         return organizacion, token

@@ -21,6 +21,7 @@ import { Link, useNavigate } from 'react-router'
 import { completarRegistroGoogle, obtenerRegistroGoogle } from '../api/google.js'
 import { consultarInvitacion } from '../api/organizaciones.js'
 import { listarPlanes } from '../api/pagos.js'
+import AceptacionAcuerdoDatos from '../componentes/AceptacionAcuerdoDatos.jsx'
 import AceptacionTerminos from '../componentes/AceptacionTerminos.jsx'
 import Aviso from '../componentes/Aviso.jsx'
 import CampoTexto from '../componentes/CampoTexto.jsx'
@@ -59,7 +60,7 @@ const TITULOS = {
   plan: 'Elegí el plan',
 }
 
-function validarPaso(paso, valores, esEmpleado, esUltimoPaso) {
+function validarPaso(paso, valores, esEmpleado, esUltimoPaso, creaOrganizacion) {
   const errores = {}
   if (paso === 'perfil' && !valores.camino) errores.camino = 'Elegí cómo vas a usar la plataforma.'
   if (paso === 'datos') {
@@ -75,15 +76,28 @@ function validarPaso(paso, valores, esEmpleado, esUltimoPaso) {
   if (esUltimoPaso && !valores.acepta_terminos) {
     errores.acepta_terminos = 'Tenés que aceptar los Términos de Uso y la Política de Privacidad.'
   }
+  if (esUltimoPaso && creaOrganizacion && !valores.acepta_acuerdo_datos) {
+    errores.acepta_acuerdo_datos = 'Aceptá el Acuerdo de tratamiento de datos para continuar.'
+  }
   return errores
 }
 
 /** Cuerpo de la solicitud, con solo los datos que corresponden al perfil. */
 function armarSolicitud(
-  { camino, colegio, id_aseguradora: idAseguradora, nombre_estudio: nombreEstudio, plan, ...datos },
+  {
+    camino,
+    colegio,
+    id_aseguradora: idAseguradora,
+    nombre_estudio: nombreEstudio,
+    plan,
+    acepta_acuerdo_datos: aceptaAcuerdo,
+    ...datos
+  },
   invitacion,
 ) {
   const solicitud = { ...datos, perfil: perfilDelCamino(camino) }
+  // 054: el acuerdo de datos solo viaja si la cuenta crea un estudio o una aseguradora.
+  if (caminoConPago(camino) && !invitacion) solicitud.acepta_acuerdo_datos = aceptaAcuerdo
   if (invitacion) solicitud.token_invitacion = invitacion
   if (solicitud.perfil === 'abogado' && colegio.trim()) solicitud.colegio = colegio
   if (solicitud.perfil === 'aseguradora' && !invitacion) solicitud.id_aseguradora = idAseguradora
@@ -113,6 +127,7 @@ function FormularioGoogle({ pendiente, invitacion }) {
       colegio: '',
       id_aseguradora: null,
       acepta_terminos: false,
+      acepta_acuerdo_datos: false,
     })
   const pasos = esEmpleado
     ? PASOS_EMPLEADO
@@ -124,6 +139,8 @@ function FormularioGoogle({ pendiente, invitacion }) {
   const primeraVez = useRef(true)
   const paso = pasos[indice]
   const esUltimoPaso = indice === pasos.length - 1
+  // 054: quien crea un estudio o una aseguradora (sin invitación) acepta el acuerdo de datos.
+  const creaOrganizacion = caminoConPago(valores.camino) && !pendiente.invitacion
 
   useEffect(() => {
     if (primeraVez.current) {
@@ -135,7 +152,7 @@ function FormularioGoogle({ pendiente, invitacion }) {
 
   async function manejarEnvio(evento) {
     evento.preventDefault()
-    const erroresDelPaso = validarPaso(paso, valores, esEmpleado, esUltimoPaso)
+    const erroresDelPaso = validarPaso(paso, valores, esEmpleado, esUltimoPaso, creaOrganizacion)
     marcarErrores(erroresDelPaso)
     if (Object.keys(erroresDelPaso).length > 0) return
     if (!esUltimoPaso) {
@@ -154,7 +171,9 @@ function FormularioGoogle({ pendiente, invitacion }) {
     }
     const indices = Object.keys(resultado.error.errores)
       .map((campo) =>
-        campo === 'acepta_terminos' ? pasos.length - 1 : pasos.indexOf(PASO_DE_CADA_CAMPO[campo]),
+        campo === 'acepta_terminos' || campo === 'acepta_acuerdo_datos'
+          ? pasos.length - 1
+          : pasos.indexOf(PASO_DE_CADA_CAMPO[campo]),
       )
       .filter((posicion) => posicion >= 0)
     if (indices.length && Math.min(...indices) < indice) setIndice(Math.min(...indices))
@@ -247,6 +266,13 @@ function FormularioGoogle({ pendiente, invitacion }) {
             aceptado={valores.acepta_terminos}
             onChange={cambiar}
             error={errores.acepta_terminos}
+          />
+        )}
+        {esUltimoPaso && creaOrganizacion && (
+          <AceptacionAcuerdoDatos
+            aceptado={valores.acepta_acuerdo_datos}
+            onChange={cambiar}
+            error={errores.acepta_acuerdo_datos}
           />
         )}
 

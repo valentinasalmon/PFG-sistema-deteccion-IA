@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { crearOrganizacion } from '../api/organizaciones.js'
 import { listarPlanes } from '../api/pagos.js'
+import AceptacionAcuerdoDatos from '../componentes/AceptacionAcuerdoDatos.jsx'
 import Aviso from '../componentes/Aviso.jsx'
 import CampoTexto from '../componentes/CampoTexto.jsx'
 import Cargando from '../componentes/Cargando.jsx'
@@ -63,6 +64,7 @@ export default function PaginaNuevaOrganizacion() {
     correo_contacto: '',
     telefono: '',
     plan: 'basico',
+    acepta_acuerdo_datos: false,
   })
 
   async function manejarEnvio(evento) {
@@ -74,6 +76,10 @@ export default function PaginaNuevaOrganizacion() {
       }
       marcarErrores({})
       setPaso(1)
+      return
+    }
+    if (!valores.acepta_acuerdo_datos) {
+      marcarErrores({ acepta_acuerdo_datos: 'Aceptá el Acuerdo de tratamiento de datos para continuar.' })
       return
     }
     const resultado = await enviar((datos) => crearOrganizacion(datos))
@@ -140,6 +146,11 @@ export default function PaginaNuevaOrganizacion() {
               <Aviso tipo="info">
                 Después del pago, un Administrador revisa el estudio y te avisamos por correo cuando esté activo.
               </Aviso>
+              <AceptacionAcuerdoDatos
+                aceptado={valores.acepta_acuerdo_datos}
+                onChange={cambiar}
+                error={errores.acepta_acuerdo_datos}
+              />
             </>
           )}
           <div className="pasos__acciones">

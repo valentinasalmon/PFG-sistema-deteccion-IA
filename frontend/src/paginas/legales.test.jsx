@@ -5,6 +5,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
+import PaginaAcuerdoDatos from './PaginaAcuerdoDatos.jsx'
 import PaginaNoEncontrada from './PaginaNoEncontrada.jsx'
 import PaginaPrivacidad from './PaginaPrivacidad.jsx'
 import PaginaTerminos from './PaginaTerminos.jsx'
@@ -14,10 +15,26 @@ afterEach(() => {
 })
 
 describe('textos legales', () => {
-  it('los Términos de Uso muestran la versión y aclaran que no hay veredictos (RN27)', () => {
-    render(<PaginaTerminos />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Términos de Uso' })).toBeInTheDocument()
+  it('el Acuerdo de tratamiento de datos muestra su versión, el art. 25 y los datos de salud (054)', () => {
+    render(
+      <MemoryRouter>
+        <PaginaAcuerdoDatos />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Acuerdo de tratamiento de datos' })).toBeInTheDocument()
     expect(screen.getByText(/Versión 1.0/)).toBeInTheDocument()
+    expect(screen.getByText(/art\. 25/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '3. Datos de salud' })).toBeInTheDocument()
+  })
+
+  it('los Términos de Uso muestran la versión y aclaran que no hay veredictos (RN27)', () => {
+    render(
+      <MemoryRouter>
+        <PaginaTerminos />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Términos de Uso' })).toBeInTheDocument()
+    expect(screen.getAllByText(/Versión 2.0/).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { name: /no veredictos/ })).toBeInTheDocument()
   })
 

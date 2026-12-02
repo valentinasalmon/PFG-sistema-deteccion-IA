@@ -185,6 +185,16 @@ describe('crear organización', () => {
     await usuario.type(screen.getByLabelText(/Teléfono/), '11 5555-0000')
     await completarDatos(usuario)
     await usuario.click(await screen.findByRole('radio', { name: /Organización Profesional/ }))
+    // 054: sin aceptar el acuerdo de datos no se puede seguir.
+    await usuario.click(screen.getByRole('button', { name: 'Ir al pago' }))
+    expect(screen.getByText('Aceptá el Acuerdo de tratamiento de datos para continuar.')).toBeInTheDocument()
+    expect(solicitudes.some((s) => s.metodo === 'POST' && s.ruta === '/api/organizaciones')).toBe(false)
+    const acuerdo = screen.getByRole('checkbox', { name: /Acuerdo de tratamiento de datos/ })
+    expect(screen.getByRole('link', { name: 'Acuerdo de tratamiento de datos' })).toHaveAttribute(
+      'href',
+      '/acuerdo-de-datos',
+    )
+    await usuario.click(acuerdo)
     await usuario.click(screen.getByRole('button', { name: 'Ir al pago' }))
 
     expect(await screen.findByRole('heading', { name: 'Pagá el plan por transferencia' })).toBeInTheDocument()
@@ -194,6 +204,7 @@ describe('crear organización', () => {
       correo_contacto: '',
       telefono: '11 5555-0000',
       plan: 'profesional',
+      acepta_acuerdo_datos: true,
     })
   })
 
@@ -209,6 +220,7 @@ describe('crear organización', () => {
     const { usuario } = renderizarEn('/organizaciones/nueva')
     await completarDatos(usuario, 'X')
     await screen.findByRole('radio', { name: /Organización Básica/ })
+    await usuario.click(screen.getByRole('checkbox', { name: /Acuerdo de tratamiento de datos/ }))
     await usuario.click(screen.getByRole('button', { name: 'Ir al pago' }))
     expect(await screen.findByText('Ya tenés un estudio con ese nombre.')).toBeInTheDocument()
     expect(screen.getByLabelText('Nombre')).toHaveAttribute('aria-invalid', 'true')

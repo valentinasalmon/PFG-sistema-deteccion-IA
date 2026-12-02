@@ -165,7 +165,8 @@ def test_crear_el_estudio_desde_el_perfil_y_retomar_el_pago(ana):
     """CA7 y CA9: el estudio nuevo espera el pago; el Referente puede retomarlo."""
     respuesta = ana.post(
         "/api/organizaciones",
-        json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico", "plan": "profesional"},
+        json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico", "plan": "profesional",
+              "acepta_acuerdo_datos": True},
     )
     assert respuesta.status_code == 201
     id_org = respuesta.get_json()["organizacion"]["id"]
@@ -185,7 +186,8 @@ def test_crear_el_estudio_desde_el_perfil_y_retomar_el_pago(ana):
 def test_no_se_cambia_el_plan_con_el_pago_pendiente(ana):
     """CA8: con el pago del alta pendiente no se puede pedir otro plan."""
     respuesta = ana.post(
-        "/api/organizaciones", json={"nombre": "Estudio", "tipo": "estudio_juridico"}
+        "/api/organizaciones",
+        json={"nombre": "Estudio", "tipo": "estudio_juridico", "acepta_acuerdo_datos": True},
     )
     id_org = respuesta.get_json()["organizacion"]["id"]
     cambio = ana.post(f"/api/organizaciones/{id_org}/plan", json={"plan": "profesional"})
@@ -224,7 +226,8 @@ def _administrador(aplicacion, correos):
 def test_el_administrador_aprueba_un_estudio(aplicacion, correos, ana):
     """038: el estudio pagado llega al Administrador, sin verificación de identidad."""
     respuesta = ana.post(
-        "/api/organizaciones", json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico"}
+        "/api/organizaciones",
+        json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico", "acepta_acuerdo_datos": True},
     )
     id_org = respuesta.get_json()["organizacion"]["id"]
     admin = _administrador(aplicacion, correos)
@@ -248,7 +251,8 @@ def test_el_administrador_aprueba_un_estudio(aplicacion, correos, ana):
 def test_rechazar_un_estudio_no_desactiva_la_cuenta(aplicacion, correos, ana):
     """038: rechazado el estudio, se devuelve el pago y la abogada sigue con su cuenta."""
     respuesta = ana.post(
-        "/api/organizaciones", json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico"}
+        "/api/organizaciones",
+        json={"nombre": "Estudio Pérez", "tipo": "estudio_juridico", "acepta_acuerdo_datos": True},
     )
     id_org = respuesta.get_json()["organizacion"]["id"]
     admin = _administrador(aplicacion, correos)

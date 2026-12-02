@@ -36,6 +36,7 @@ import { Link, useSearchParams } from 'react-router'
 import { registrarCuenta } from '../api/cuentas.js'
 import { consultarInvitacion } from '../api/organizaciones.js'
 import { listarPlanes } from '../api/pagos.js'
+import AceptacionAcuerdoDatos from '../componentes/AceptacionAcuerdoDatos.jsx'
 import AceptacionTerminos from '../componentes/AceptacionTerminos.jsx'
 import Aviso from '../componentes/Aviso.jsx'
 import BotonGoogle from '../componentes/BotonGoogle.jsx'
@@ -86,6 +87,7 @@ const VALORES_INICIALES = {
   colegio: '',
   id_aseguradora: null,
   acepta_terminos: false,
+  acepta_acuerdo_datos: false,
 }
 
 /** Paso del formulario en el que se carga cada campo (CA7 de la 020). */
@@ -102,15 +104,26 @@ const PASO_DE_CADA_CAMPO = {
   correo: 'cuenta',
   contrasenia: 'cuenta',
   acepta_terminos: 'cuenta',
+  acepta_acuerdo_datos: 'cuenta',
 }
 
 /** Arma el cuerpo de la solicitud con solo los datos que corresponden. */
 function armarSolicitud(
-  { camino, colegio, id_aseguradora: idAseguradora, nombre_estudio: nombreEstudio, plan, ...datos },
+  {
+    camino,
+    colegio,
+    id_aseguradora: idAseguradora,
+    nombre_estudio: nombreEstudio,
+    plan,
+    acepta_acuerdo_datos: aceptaAcuerdo,
+    ...datos
+  },
   token,
   esEmpleado,
 ) {
   const solicitud = { ...datos, perfil: esEmpleado ? 'aseguradora' : perfilDelCamino(camino) }
+  // 054: el acuerdo de datos solo viaja si la cuenta crea un estudio o una aseguradora.
+  if (caminoConPago(camino) && !token) solicitud.acepta_acuerdo_datos = aceptaAcuerdo
   if (token) solicitud.token_invitacion = token
   if (solicitud.perfil === 'abogado' && colegio.trim()) solicitud.colegio = colegio
   if (solicitud.perfil === 'aseguradora' && !token) solicitud.id_aseguradora = idAseguradora
@@ -439,6 +452,14 @@ function FormularioRegistro({ invitacion, token, caminoPedido, planPedido }) {
               onChange={cambiar}
               error={errores.acepta_terminos}
             />
+            {/* 054: quien crea un estudio o una aseguradora acepta el acuerdo de datos. */}
+            {caminoConPago(valores.camino) && !token && (
+              <AceptacionAcuerdoDatos
+                aceptado={valores.acepta_acuerdo_datos}
+                onChange={cambiar}
+                error={errores.acepta_acuerdo_datos}
+              />
+            )}
           </>
         )}
 

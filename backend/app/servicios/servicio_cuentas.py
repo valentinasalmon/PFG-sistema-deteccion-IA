@@ -107,7 +107,9 @@ class ServicioCuentas:  # pylint: disable=too-many-instance-attributes
             solicitud.plan or self.configuracion["PLAN_INICIAL_ORGANIZACION"]
         )
 
-    def _crear_organizacion_pagada(self, usuario, aseguradora, organizacion):
+    def _crear_organizacion_pagada(
+        self, usuario, aseguradora, organizacion, acepta_acuerdo_datos=False
+    ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
         """Crea el estudio o la aseguradora de la cuenta nueva con su cobro; no confirma.
 
         Returns:
@@ -117,10 +119,13 @@ class ServicioCuentas:  # pylint: disable=too-many-instance-attributes
             return None
         nombre, tipo, plan = organizacion
         if tipo == TIPO_ASEGURADORA:
-            _, token = self.organizaciones.crear_aseguradora(usuario, aseguradora, plan)
+            _, token = self.organizaciones.crear_aseguradora(
+                usuario, aseguradora, plan, acepta_acuerdo_datos=acepta_acuerdo_datos
+            )
         else:
             _, token = self.organizaciones.crear(
-                usuario, {"nombre": nombre, "tipo": tipo, "plan": plan}, confirmar=False
+                usuario, {"nombre": nombre, "tipo": tipo, "plan": plan,
+                          "acepta_acuerdo_datos": acepta_acuerdo_datos}, confirmar=False
             )
         return token
 
@@ -182,7 +187,9 @@ class ServicioCuentas:  # pylint: disable=too-many-instance-attributes
             auditoria.CUENTA_REGISTRO, auditoria.EXITOSO, usuario=usuario, recurso=usuario,
             detalle={"perfil": usuario.perfil, "version_terminos": usuario.version_terminos},
         )
-        token = self._crear_organizacion_pagada(usuario, aseguradora, organizacion)
+        token = self._crear_organizacion_pagada(
+            usuario, aseguradora, organizacion, solicitud.acepta_acuerdo_datos
+        )
         self.repositorio.guardar(usuario)
         self._enviar_verificacion(usuario)
         return token
@@ -244,7 +251,9 @@ class ServicioCuentas:  # pylint: disable=too-many-instance-attributes
                 "metodo": "google",
             },
         )
-        token = self._crear_organizacion_pagada(usuario, aseguradora, organizacion)
+        token = self._crear_organizacion_pagada(
+            usuario, aseguradora, organizacion, solicitud.acepta_acuerdo_datos
+        )
         incorporaciones = (
             self.organizaciones.incorporar_al_verificar(usuario) if self.organizaciones else []
         )
@@ -446,7 +455,8 @@ class ServicioCuentas:  # pylint: disable=too-many-instance-attributes
         self.repositorio.guardar(usuario)
         if not self.organizaciones.listar(usuario):
             organizacion, token = self.organizaciones.crear(
-                usuario, {"nombre": estudio, "tipo": "estudio_juridico"}
+                usuario, {"nombre": estudio, "tipo": "estudio_juridico",
+                          "acepta_acuerdo_datos": True}
             )
             # La cuenta de prueba no pasa por la pantalla de pago ni por la aprobación del
             # Administrador (038): se acredita y se aprueba en el momento.

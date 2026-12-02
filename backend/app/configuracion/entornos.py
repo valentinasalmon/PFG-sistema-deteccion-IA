@@ -167,7 +167,12 @@ class ConfiguracionBase:  # pylint: disable=too-many-instance-attributes
     TIEMPO_MAXIMO_SIN_AVANCE = timedelta(minutes=15)
 
     # --- Términos de Uso y Política de Privacidad vigentes (RNF08 CA1) ---
-    VERSION_TERMINOS = "1.0"
+    # 054: versión 2.0. Quien aceptó una anterior tiene que aceptarla para seguir (la API
+    # responde «terminos_pendientes» salvo en sesión, perfil y salud). Tiene que coincidir con
+    # VERSION_DOCUMENTOS_LEGALES del frontend (lo verifica una prueba).
+    VERSION_TERMINOS = "2.0"
+    # 054: Acuerdo de tratamiento de datos que acepta el Referente al crear una organización.
+    VERSION_ACUERDO_DATOS = "1.0"
 
     # --- Correo ---
     PROVEEDOR_CORREO = "smtp"

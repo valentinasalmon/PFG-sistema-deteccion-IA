@@ -59,7 +59,7 @@ def test_la_entrada_tiene_todos_los_datos(aplicacion, cliente):
     assert entrada["tipo_recurso"] == "usuario"
     assert entrada["id_recurso"] == str(usuario.id)
     assert entrada["resultado"] == "exitoso"
-    assert entrada["detalle"] == {"perfil": "abogado", "version_terminos": "1.0"}
+    assert entrada["detalle"] == {"perfil": "abogado", "version_terminos": "2.0"}
 
 
 def test_ninguna_entrada_guarda_secretos(aplicacion, cliente, correos, registrar_y_verificar):
